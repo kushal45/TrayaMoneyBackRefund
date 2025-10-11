@@ -1,0 +1,597 @@
+{
+  "info": {
+    "name": "HealthService - Phase 2.1 Eligibility API",
+    "description": "Comprehensive test collection for all 8 eligibility endpoints with realistic database scenarios",
+    "version": "1.0.0",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3003",
+      "type": "string"
+    },
+    {
+      "key": "arjun_user_id",
+      "value": "{{arjun_user_id}}",
+      "description": "Eligible User - Category A (5-month, 4 coach calls, 5 kits)"
+    },
+    {
+      "key": "priya_user_id", 
+      "value": "{{priya_user_id}}",
+      "description": "Eligible User - Category A (8-month, 5 coach calls, 8 kits)"
+    },
+    {
+      "key": "rohit_user_id",
+      "value": "{{rohit_user_id}}",
+      "description": "Eligible User - Category A (12-month, 8 coach calls, 12 kits)"
+    },
+    {
+      "key": "vikash_user_id",
+      "value": "{{vikash_user_id}}",
+      "description": "Ineligible User - Category B (Insufficient kits: 3/5)"
+    },
+    {
+      "key": "sneha_user_id",
+      "value": "{{sneha_user_id}}",
+      "description": "Ineligible User - Category B (Previous refund received)"
+    },
+    {
+      "key": "karan_user_id",
+      "value": "{{karan_user_id}}",
+      "description": "Ineligible User - Category B (Invalid kit: 2 products)"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Main Eligibility Assessment",
+      "item": [
+        {
+          "name": "✅ Eligible User - Arjun Sharma (Category A)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/eligibility/check/{{arjun_user_id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["eligibility", "check", "{{arjun_user_id}}"]
+            },
+            "description": "Test main eligibility endpoint with user who meets all criteria:\n- 5-month treatment with 5 delivered kits\n- 4 completed coach calls (>3 required)\n- No previous refund\n- Expected: Category A, Eligible"
+          },
+          "response": []
+        },
+        {
+          "name": "🚨 Ineligible User - Vikash Gupta (Insufficient Kits)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/eligibility/check/{{vikash_user_id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["eligibility", "check", "{{vikash_user_id}}"]
+            },
+            "description": "Test with user who has insufficient kit deliveries:\n- 5-month treatment but only 3 kits delivered\n- Expected: Category B, Ineligible due to kit requirements"
+          },
+          "response": []
+        },
+        {
+          "name": "🚨 Ineligible User - Sneha Reddy (Previous Refund)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/eligibility/check/{{sneha_user_id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["eligibility", "check", "{{sneha_user_id}}"]
+            },
+            "description": "Test with user who already received a refund:\n- Has previous refund on 2024-08-15\n- Expected: Category B, Ineligible due to previous refund rule"
+          },
+          "response": []
+        },
+        {
+          "name": "✅ High-Value User - Priya Patel (8-month)",
+          "request": {
+            "method": "GET", 
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/eligibility/check/{{priya_user_id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["eligibility", "check", "{{priya_user_id}}"]
+            },
+            "description": "Test with 8-month treatment user:\n- 8 delivered kits, 5 coach calls\n- Mixed payment methods\n- Expected: Category A, High eligibility score"
+          },
+          "response": []
+        }
+      ],
+      "description": "Tests for GET /eligibility/check/:userId - Main eligibility assessment endpoint"
+    },
+    {
+      "name": "2. User Classification",
+      "item": [
+        {
+          "name": "✅ Classify Category A User",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/eligibility/classify/{{arjun_user_id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["eligibility", "classify", "{{arjun_user_id}}"]
+            },
+            "description": "Verify user classification for eligible user"
+          },
+          "response": []
+        },
+        {
+          "name": "🚨 Classify Category B User",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/eligibility/classify/{{vikash_user_id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["eligibility", "classify", "{{vikash_user_id}}"]
+            },
+            "description": "Verify user classification for ineligible user"
+          },
+          "response": []
+        }
+      ],
+      "description": "Tests for GET /eligibility/classify/:userId - User category classification"
+    },
+    {
+      "name": "3. Ineligibility Analysis", 
+      "item": [
+        {
+          "name": "📋 Get Reasons - Kit Requirements Failure",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/eligibility/reasons/{{vikash_user_id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["eligibility", "reasons", "{{vikash_user_id}}"]
+            },
+            "description": "Analyze specific ineligibility reasons and get actionable suggestions"
+          },
+          "response": []
+        },
+        {
+          "name": "📋 Get Reasons - Previous Refund",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/eligibility/reasons/{{sneha_user_id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["eligibility", "reasons", "{{sneha_user_id}}"]
+            },
+            "description": "Check reasons for user with previous refund"
+          },
+          "response": []
+        },
+        {
+          "name": "📋 Get Reasons - Invalid Kit Configuration",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/eligibility/reasons/{{karan_user_id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["eligibility", "reasons", "{{karan_user_id}}"]
+            },
+            "description": "Analyze user with invalid kit configuration (2 products < 3 minimum)"
+          },
+          "response": []
+        },
+        {
+          "name": "✅ Get Reasons - Eligible User (Empty)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/eligibility/reasons/{{arjun_user_id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["eligibility", "reasons", "{{arjun_user_id}}"]
+            },
+            "description": "Verify eligible user returns empty reasons list"
+          },
+          "response": []
+        }
+      ],
+      "description": "Tests for GET /eligibility/reasons/:userId - Detailed ineligibility analysis"
+    },
+    {
+      "name": "4. Individual Rule Validation",
+      "item": [
+        {
+          "name": "🔍 Test Previous Refund Rule - PASS",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{arjun_user_id}}\",\n  \"ruleType\": \"PREVIOUS_REFUND\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/eligibility/validate-rule",
+              "host": ["{{baseUrl}}"],
+              "path": ["eligibility", "validate-rule"]
+            },
+            "description": "Test previous refund rule with user who has no previous refund"
+          },
+          "response": []
+        },
+        {
+          "name": "🔍 Test Previous Refund Rule - FAIL",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{sneha_user_id}}\",\n  \"ruleType\": \"PREVIOUS_REFUND\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/eligibility/validate-rule",
+              "host": ["{{baseUrl}}"],
+              "path": ["eligibility", "validate-rule"]
+            },
+            "description": "Test previous refund rule with user who already received refund"
+          },
+          "response": []
+        },
+        {
+          "name": "🔍 Test Kit Requirements Rule - PASS",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{arjun_user_id}}\",\n  \"ruleType\": \"KIT_REQUIREMENTS\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/eligibility/validate-rule",
+              "host": ["{{baseUrl}}"],
+              "path": ["eligibility", "validate-rule"]
+            },
+            "description": "Test kit requirements with user who has sufficient kits"
+          },
+          "response": []
+        },
+        {
+          "name": "🔍 Test Kit Requirements Rule - FAIL",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{vikash_user_id}}\",\n  \"ruleType\": \"KIT_REQUIREMENTS\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/eligibility/validate-rule",
+              "host": ["{{baseUrl}}"],
+              "path": ["eligibility", "validate-rule"]
+            },
+            "description": "Test kit requirements with user who has insufficient kits"
+          },
+          "response": []
+        },
+        {
+          "name": "🔍 Test Coach Calls Rule - PASS",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{priya_user_id}}\",\n  \"ruleType\": \"COACH_CALLS\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/eligibility/validate-rule",
+              "host": ["{{baseUrl}}"],
+              "path": ["eligibility", "validate-rule"]
+            },
+            "description": "Test coach calls rule with user who has sufficient calls"
+          },
+          "response": []
+        },
+        {
+          "name": "🔍 Test Kit Validation Rule",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{karan_user_id}}\",\n  \"ruleType\": \"KIT_VALIDATION\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/eligibility/validate-rule",
+              "host": ["{{baseUrl}}"],
+              "path": ["eligibility", "validate-rule"]
+            },
+            "description": "Test kit validation rule with user who has invalid kit (2 products)"
+          },
+          "response": []
+        }
+      ],
+      "description": "Tests for POST /eligibility/validate-rule - Individual rule validation for debugging"
+    },
+    {
+      "name": "5. Bulk Processing",
+      "item": [
+        {
+          "name": "📊 Bulk Check - Mixed User Batch",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userIds\": [\n    \"{{arjun_user_id}}\",\n    \"{{vikash_user_id}}\",\n    \"{{priya_user_id}}\",\n    \"{{sneha_user_id}}\"\n  ],\n  \"concurrency\": 3,\n  \"includeDetails\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/eligibility/bulk-check",
+              "host": ["{{baseUrl}}"],
+              "path": ["eligibility", "bulk-check"]
+            },
+            "description": "Test bulk processing with mix of eligible and ineligible users"
+          },
+          "response": []
+        },
+        {
+          "name": "📊 Bulk Check - High Concurrency",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userIds\": [\n    \"{{arjun_user_id}}\",\n    \"{{priya_user_id}}\",\n    \"{{rohit_user_id}}\"\n  ],\n  \"concurrency\": 5,\n  \"includeDetails\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/eligibility/bulk-check",
+              "host": ["{{baseUrl}}"],
+              "path": ["eligibility", "bulk-check"]
+            },
+            "description": "Test bulk processing with higher concurrency and minimal details"
+          },
+          "response": []
+        },
+        {
+          "name": "📊 Bulk Check - Single User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userIds\": [\n    \"{{arjun_user_id}}\"\n  ],\n  \"concurrency\": 1,\n  \"includeDetails\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/eligibility/bulk-check",
+              "host": ["{{baseUrl}}"],
+              "path": ["eligibility", "bulk-check"]
+            },
+            "description": "Test bulk endpoint with single user for baseline comparison"
+          },
+          "response": []
+        }
+      ],
+      "description": "Tests for POST /eligibility/bulk-check - Bulk user processing with controlled concurrency"
+    },
+    {
+      "name": "6. Rule Documentation",
+      "item": [
+        {
+          "name": "📖 Get All Rule Metadata",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/eligibility/rules",
+              "host": ["{{baseUrl}}"],
+              "path": ["eligibility", "rules"]
+            },
+            "description": "Retrieve metadata for all 7 eligibility rules including examples and weights"
+          },
+          "response": []
+        }
+      ],
+      "description": "Tests for GET /eligibility/rules - Rule metadata and documentation"
+    },
+    {
+      "name": "7. Analytics & Statistics",
+      "item": [
+        {
+          "name": "📈 Get Eligibility Statistics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/eligibility/stats",
+              "host": ["{{baseUrl}}"],
+              "path": ["eligibility", "stats"]
+            },
+            "description": "Retrieve comprehensive analytics about eligibility patterns and rule performance"
+          },
+          "response": []
+        }
+      ],
+      "description": "Tests for GET /eligibility/stats - Analytics and system statistics"
+    },
+    {
+      "name": "8. Health Monitoring",
+      "item": [
+        {
+          "name": "🏥 Service Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/eligibility/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["eligibility", "health"]
+            },
+            "description": "Verify service health and all dependencies (database, factory, builder)"
+          },
+          "response": []
+        }
+      ],
+      "description": "Tests for GET /eligibility/health - Service health monitoring"
+    },
+    {
+      "name": "9. Error Scenarios",
+      "item": [
+        {
+          "name": "❌ Invalid User ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/eligibility/check/invalid-user-id",
+              "host": ["{{baseUrl}}"],
+              "path": ["eligibility", "check", "invalid-user-id"]
+            },
+            "description": "Test error handling with invalid user ID"
+          },
+          "response": []
+        },
+        {
+          "name": "❌ Invalid Rule Type",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{arjun_user_id}}\",\n  \"ruleType\": \"INVALID_RULE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/eligibility/validate-rule",
+              "host": ["{{baseUrl}}"],
+              "path": ["eligibility", "validate-rule"]
+            },
+            "description": "Test error handling with invalid rule type"
+          },
+          "response": []
+        },
+        {
+          "name": "❌ Empty Bulk Request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userIds\": [],\n  \"concurrency\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/eligibility/bulk-check",
+              "host": ["{{baseUrl}}"],
+              "path": ["eligibility", "bulk-check"]
+            },
+            "description": "Test error handling with empty user list"
+          },
+          "response": []
+        }
+      ],
+      "description": "Error scenario tests to validate proper error handling and responses"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Auto-populate user IDs if they exist in environment",
+          "// These would be set after database seeding",
+          "",
+          "// Set default user IDs for demo purposes",
+          "// In real testing, these would come from database seed output",
+          "if (!pm.environment.get('arjun_user_id')) {",
+          "    console.log('User IDs not set - please run database seeding and update environment variables');",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Global test validations",
+          "pm.test('Response status is successful', function () {",
+          "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+          "});",
+          "",
+          "pm.test('Response has JSON body', function () {",
+          "    pm.response.to.have.jsonBody();",
+          "});",
+          "",
+          "pm.test('Response has success field', function () {",
+          "    const jsonData = pm.response.json();",
+          "    pm.expect(jsonData).to.have.property('success');",
+          "});",
+          "",
+          "// Log response for debugging",
+          "if (pm.response.code !== 200) {",
+          "    console.log('Response:', pm.response.text());",
+          "}"
+        ]
+      }
+    }
+  ],
+  "protocolProfileBehavior": {
+    "disableBodyPruning": true
+  }
+}
