@@ -1,8 +1,24 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, OneToMany } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  ManyToOne,
+  JoinColumn,
+  OneToMany,
+} from 'typeorm';
 import { User } from '../../users/entities/user.entity';
 import { CommunicationLog } from './communication-log.entity';
 import { RefundCalculation } from './refund-calculation.entity';
-import { TicketStatus, TicketCategory, TicketSource, AssignedTo, DoctorVerdict, ComplaintsVerdict } from '../../common/enums';
+import {
+  TicketStatus,
+  TicketCategory,
+  TicketSource,
+  AssignedTo,
+  DoctorVerdict,
+  ComplaintsVerdict,
+} from '../../common/enums';
 
 @Entity('tickets')
 export class Ticket {
@@ -64,14 +80,22 @@ export class Ticket {
   rejectionReason: string;
 
   // Relationships
-  @ManyToOne(() => User, user => user.tickets)
+  @ManyToOne(() => User, (user) => user.tickets)
   @JoinColumn({ name: 'userId' })
   user: User;
 
-  @OneToMany(() => CommunicationLog, communicationLog => communicationLog.ticket, { cascade: true })
+  @OneToMany(
+    () => CommunicationLog,
+    (communicationLog) => communicationLog.ticket,
+    { cascade: true },
+  )
   communications: CommunicationLog[];
 
-  @OneToMany(() => RefundCalculation, refundCalculation => refundCalculation.ticket, { cascade: true })
+  @OneToMany(
+    () => RefundCalculation,
+    (refundCalculation) => refundCalculation.ticket,
+    { cascade: true },
+  )
   refundCalculations: RefundCalculation[];
 
   @CreateDateColumn()

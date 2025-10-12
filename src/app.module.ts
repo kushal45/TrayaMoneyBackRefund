@@ -5,6 +5,10 @@ import { AppService } from './app.service';
 import { DatabaseModule } from './database/database.module';
 import { UsersModule } from './users/users.module';
 import { EligibilityModule } from './eligibility/eligibility.module';
+import { TicketsModule } from './tickets/tickets.module';
+import { CommunicationsModule } from './communications/communications.module';
+import { DoctorModule } from './doctor/doctor.module';
+import { ComplaintsModule } from './complaints/complaints.module';
 
 @Module({
   imports: [
@@ -15,6 +19,10 @@ import { EligibilityModule } from './eligibility/eligibility.module';
     DatabaseModule,
     UsersModule,
     EligibilityModule,
+    TicketsModule,
+    CommunicationsModule,
+    DoctorModule,
+    ComplaintsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

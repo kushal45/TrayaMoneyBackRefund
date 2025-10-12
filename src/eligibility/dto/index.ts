@@ -1,6 +1,16 @@
-import { IsString, IsOptional, IsEnum, IsBoolean, IsNumber, IsArray } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsEnum,
+  IsBoolean,
+  IsNumber,
+  IsArray,
+} from 'class-validator';
 import { TicketCategory } from '../../common/enums';
-import { EligibilityLevel, EligibilityRuleType } from '../interfaces/eligibility.interfaces';
+import {
+  EligibilityLevel,
+  EligibilityRuleType,
+} from '../interfaces/eligibility.interfaces';
 
 /**
  * Request DTO for checking user eligibility
@@ -172,6 +182,14 @@ export class EligibilityStatsDto {
   categoryACount: number;
   categoryBCount: number;
   averageScore: number;
-  commonFailureReasons: Array<{ reason: string; count: number; percentage: number }>;
-  rulePerformance: Array<{ rule: string; passRate: number; failureCount: number }>;
+  commonFailureReasons: Array<{
+    reason: string;
+    count: number;
+    percentage: number;
+  }>;
+  rulePerformance: Array<{
+    rule: string;
+    passRate: number;
+    failureCount: number;
+  }>;
 }

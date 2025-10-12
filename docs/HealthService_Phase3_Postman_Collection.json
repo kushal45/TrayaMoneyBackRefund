@@ -1,0 +1,1071 @@
+{
+  "info": {
+    "name": "HealthService - Phase 3 Communications, Doctor & Complaints",
+    "description": "Comprehensive test collection for Phase 3 modules: Communications (WhatsApp/SMS/Email), Doctor Consultations, and Complaints Review workflows with realistic test scenarios and business logic validation.",
+    "version": "3.0.0",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3003",
+      "type": "string"
+    },
+    {
+      "key": "arjun_user_id",
+      "value": "{{arjun_user_id}}",
+      "description": "Category A Eligible User - for doctor consultation testing"
+    },
+    {
+      "key": "vikash_user_id",
+      "value": "{{vikash_user_id}}",
+      "description": "Category B Ineligible User - for complaints review testing"
+    },
+    {
+      "key": "ticket_id_a",
+      "value": "",
+      "description": "Category A Ticket ID - captured from ticket creation"
+    },
+    {
+      "key": "ticket_id_b",
+      "value": "",
+      "description": "Category B Ticket ID - captured from ticket creation"
+    },
+    {
+      "key": "consultation_id",
+      "value": "",
+      "description": "Doctor consultation ID - captured from responses"
+    },
+    {
+      "key": "escalation_id",
+      "value": "",
+      "description": "Escalation ID - captured from escalation responses"
+    }
+  ],
+  "item": [
+    {
+      "name": "📞 Phase 3.1 - Communications Module",
+      "item": [
+        {
+          "name": "🏥 Health & Setup",
+          "item": [
+            {
+              "name": "Get All Communications",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/communications?page=1&limit=10",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["communications"],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                },
+                "description": "Get all communication logs with pagination"
+              },
+              "response": []
+            },
+            {
+              "name": "Get Communications Templates Info",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/communications/templates/info",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["communications", "templates", "info"]
+                },
+                "description": "Get available communication templates and their formats"
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "📱 WhatsApp Notifications",
+          "item": [
+            {
+              "name": "Send Ticket Created Notification",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"Response has required fields\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.have.property('success');",
+                      "    pm.expect(jsonData).to.have.property('data');",
+                      "    pm.expect(jsonData.data).to.have.property('messageId');",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ticketId\": \"{{ticket_id_a}}\",\n  \"customerData\": {\n    \"name\": \"Arjun Sharma\",\n    \"phoneNumber\": \"+919876543210\",\n    \"email\": \"arjun.sharma@example.com\",\n    \"tat\": \"48 hours\",\n    \"slot\": \"2025-10-13T10:00:00Z\"\n  }\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/communications/notifications/ticket-created",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["communications", "notifications", "ticket-created"]
+                },
+                "description": "Send WhatsApp notification when ticket is created and assigned to doctor"
+              },
+              "response": []
+            },
+            {
+              "name": "Send Refund Approved Notification",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ticketId\": \"{{ticket_id_a}}\",\n  \"customerData\": {\n    \"name\": \"Arjun Sharma\",\n    \"phoneNumber\": \"+919876543210\",\n    \"email\": \"arjun.sharma@example.com\",\n    \"amount\": 15750,\n    \"refundMethod\": \"PREPAID_CARD\",\n    \"trackingId\": \"TXN123456789\",\n    \"bankDetailsLink\": \"https://portal.traya.health/bank-details\"\n  }\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/communications/notifications/refund-approved",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["communications", "notifications", "refund-approved"]
+                },
+                "description": "Send WhatsApp notification when refund is approved by doctor"
+              },
+              "response": []
+            },
+            {
+              "name": "Send Refund Rejected Notification",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ticketId\": \"{{ticket_id_b}}\",\n  \"customerData\": {\n    \"name\": \"Vikash Gupta\",\n    \"phoneNumber\": \"+919876543214\",\n    \"email\": \"vikash.gupta@example.com\",\n    \"reason\": \"Insufficient coach calls completed (2/3 required). Alternative offer: Free kit and additional coach consultation available.\"\n  }\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/communications/notifications/refund-rejected",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["communications", "notifications", "refund-rejected"]
+                },
+                "description": "Send WhatsApp notification when refund is rejected with alternative offer"
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "📋 Communication Logs & Filtering",
+          "item": [
+            {
+              "name": "Get Communications by Ticket ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/communications/ticket/{{ticket_id_a}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["communications", "ticket", "{{ticket_id_a}}"]
+                },
+                "description": "Get all communications for a specific ticket"
+              },
+              "response": []
+            },
+            {
+              "name": "Filter Communications by Type - WhatsApp",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/communications?type=WHATSAPP&page=1&limit=5",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["communications"],
+                  "query": [
+                    {
+                      "key": "type",
+                      "value": "WHATSAPP"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "5"
+                    }
+                  ]
+                },
+                "description": "Filter communications by WhatsApp type"
+              },
+              "response": []
+            },
+            {
+              "name": "Filter Communications by Type - SMS",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/communications?type=SMS&page=1&limit=5",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["communications"],
+                  "query": [
+                    {
+                      "key": "type",
+                      "value": "SMS"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "5"
+                    }
+                  ]
+                },
+                "description": "Filter communications by SMS type"
+              },
+              "response": []
+            },
+            {
+              "name": "Get Communication by ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/communications/{{communication_id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["communications", "{{communication_id}}"]
+                },
+                "description": "Get specific communication by ID"
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "👨‍⚕️ Phase 3.2 - Doctor Module (Category A Workflow)",
+      "item": [
+        {
+          "name": "🩺 Doctor Consultation Flow",
+          "item": [
+            {
+              "name": "Get Eligibility Checklist for Doctor Review",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response contains eligibility criteria\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.data).to.have.property('criteria');",
+                      "    pm.expect(jsonData.data).to.have.property('overallEligible');",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/doctor/checklist/{{ticket_id_a}}?includeDetailedAnalysis=true&includeRiskAssessment=true",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["doctor", "checklist", "{{ticket_id_a}}"],
+                  "query": [
+                    {
+                      "key": "includeDetailedAnalysis",
+                      "value": "true"
+                    },
+                    {
+                      "key": "includeRiskAssessment",
+                      "value": "true"
+                    }
+                  ]
+                },
+                "description": "Get comprehensive eligibility checklist for doctor review before consultation"
+              },
+              "response": []
+            },
+            {
+              "name": "Get Ticket Summary for Doctor",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/doctor/summary/{{ticket_id_a}}?includeAIInsights=true",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["doctor", "summary", "{{ticket_id_a}}"],
+                  "query": [
+                    {
+                      "key": "includeAIInsights",
+                      "value": "true"
+                    }
+                  ]
+                },
+                "description": "Get AI-powered ticket summary with patient history and insights"
+              },
+              "response": []
+            },
+            {
+              "name": "Doctor Consultation - APPROVED",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Consultation successful\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.success).to.be.true;",
+                      "    pm.expect(jsonData.data.verdict).to.eql('APPROVED');",
+                      "});",
+                      "",
+                      "// Save consultation ID",
+                      "var responseJson = pm.response.json();",
+                      "pm.collectionVariables.set(\"consultation_id\", responseJson.data.consultationId);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"doctorInput\": {\n    \"verdict\": \"APPROVED\",\n    \"comments\": \"Patient meets all eligibility criteria. 5-month treatment completed with 4 coach calls (exceeds minimum requirement). All kits delivered on time. No previous refund history. Treatment duration adequate. Approving full refund as per policy.\",\n    \"prescribeFreeKit\": false,\n    \"followUpRequired\": false\n  },\n  \"callAttempts\": [\n    {\n      \"attemptNumber\": 1,\n      \"scheduledTime\": \"2025-10-13T10:00:00Z\",\n      \"notes\": \"Patient answered, consultation completed successfully\",\n      \"outcome\": \"SUCCESSFUL\"\n    }\n  ],\n  \"specialInstructions\": \"Process refund to original payment method. Patient very cooperative during consultation.\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/doctor/consult/{{ticket_id_a}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["doctor", "consult", "{{ticket_id_a}}"]
+                },
+                "description": "Doctor consultation resulting in APPROVED verdict for eligible Category A user"
+              },
+              "response": []
+            },
+            {
+              "name": "Doctor Consultation - REJECTED",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"doctorInput\": {\n    \"verdict\": \"REJECTED\",\n    \"comments\": \"After detailed review, patient shows marginal improvement in hair growth patterns. Current photos indicate some positive changes. Recommend continuing treatment for additional 3 months before considering refund eligibility.\",\n    \"prescribeFreeKit\": true,\n    \"freeKitQuantity\": 2,\n    \"followUpRequired\": true,\n    \"followUpDate\": \"2025-11-15T10:00:00Z\"\n  },\n  \"callAttempts\": [\n    {\n      \"attemptNumber\": 1,\n      \"scheduledTime\": \"2025-10-13T10:00:00Z\",\n      \"notes\": \"Patient discussed concerns, provided detailed medical history\",\n      \"outcome\": \"SUCCESSFUL\"\n    }\n  ],\n  \"specialInstructions\": \"Provide 2 free kits and schedule follow-up in 3 months. Monitor progress closely.\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/doctor/consult/{{ticket_id_a}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["doctor", "consult", "{{ticket_id_a}}"]
+                },
+                "description": "Doctor consultation resulting in REJECTED verdict with free kit offer"
+              },
+              "response": []
+            },
+            {
+              "name": "Doctor Consultation - EXTRA_TREATMENT_NEEDED",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"doctorInput\": {\n    \"verdict\": \"EXTRA_TREATMENT_NEEDED\",\n    \"comments\": \"Patient shows positive signs of hair regrowth but needs additional treatment time. Current regimen showing results but requires 2-3 more months for optimal outcome. Treatment plan needs modification with stronger formulation.\",\n    \"prescribeFreeKit\": true,\n    \"freeKitQuantity\": 1,\n    \"followUpRequired\": true,\n    \"followUpDate\": \"2025-12-15T14:00:00Z\"\n  },\n  \"callAttempts\": [\n    {\n      \"attemptNumber\": 1,\n      \"scheduledTime\": \"2025-10-13T10:00:00Z\",\n      \"notes\": \"Detailed consultation about treatment progress\",\n      \"outcome\": \"SUCCESSFUL\"\n    }\n  ],\n  \"specialInstructions\": \"Modify treatment plan with stronger formulation. Schedule nutrition consultation.\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/doctor/consult/{{ticket_id_a}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["doctor", "consult", "{{ticket_id_a}}"]
+                },
+                "description": "Doctor consultation suggesting additional treatment with modified plan"
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "📞 Call Simulation & Multiple Attempts",
+          "item": [
+            {
+              "name": "Doctor Consultation - Multiple Call Attempts",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"doctorInput\": {\n    \"verdict\": \"APPROVED\",\n    \"comments\": \"After multiple attempts, finally connected with patient. Treatment completed as per guidelines. Patient satisfied with service but not seeing expected results. Eligible for full refund.\",\n    \"prescribeFreeKit\": false,\n    \"followUpRequired\": false\n  },\n  \"callAttempts\": [\n    {\n      \"attemptNumber\": 1,\n      \"scheduledTime\": \"2025-10-13T10:00:00Z\",\n      \"notes\": \"No answer, phone rang multiple times\",\n      \"outcome\": \"NO_ANSWER\"\n    },\n    {\n      \"attemptNumber\": 2,\n      \"scheduledTime\": \"2025-10-13T15:00:00Z\",\n      \"notes\": \"Patient busy, requested callback\",\n      \"outcome\": \"BUSY\"\n    },\n    {\n      \"attemptNumber\": 3,\n      \"scheduledTime\": \"2025-10-13T18:00:00Z\",\n      \"notes\": \"Successfully connected, consultation completed\",\n      \"outcome\": \"SUCCESSFUL\"\n    }\n  ],\n  \"specialInstructions\": \"Patient preferred evening calls. Very cooperative once connected.\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/doctor/consult/{{ticket_id_a}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["doctor", "consult", "{{ticket_id_a}}"]
+                },
+                "description": "Doctor consultation with realistic multiple call attempt scenario"
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "🔍 Doctor Validation & Analytics",
+          "item": [
+            {
+              "name": "Validate Doctor Verdict",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ticketId\": \"{{ticket_id_a}}\",\n  \"verdict\": \"APPROVED\",\n  \"comments\": \"Validation check for approved verdict. Patient meets all eligibility criteria as per company policy.\",\n  \"overrideBusinessRules\": false\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/doctor/validate-verdict",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["doctor", "validate-verdict"]
+                },
+                "description": "Validate doctor verdict against business rules and policies"
+              },
+              "response": []
+            },
+            {
+              "name": "Get Doctor Consultation History",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/doctor/history/{{ticket_id_a}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["doctor", "history", "{{ticket_id_a}}"]
+                },
+                "description": "Get complete consultation history for a ticket"
+              },
+              "response": []
+            },
+            {
+              "name": "List Doctor Consultations",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/doctor/consultations?verdict=APPROVED&page=1&limit=10",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["doctor", "consultations"],
+                  "query": [
+                    {
+                      "key": "verdict",
+                      "value": "APPROVED"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                },
+                "description": "List all doctor consultations with filtering options"
+              },
+              "response": []
+            },
+            {
+              "name": "Doctor Dashboard Analytics",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/doctor/dashboard",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["doctor", "dashboard"]
+                },
+                "description": "Get doctor dashboard with consultation statistics and metrics"
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "⚠️ Phase 3.2 - Complaints Module (Category B Workflow)",
+      "item": [
+        {
+          "name": "📋 Complaints Review Flow",
+          "item": [
+            {
+              "name": "Complaints Review - APPROVE_REFUND (Special Case)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Review successful\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.success).to.be.true;",
+                      "    pm.expect(jsonData.data.decision).to.eql('APPROVE_REFUND');",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"decision\": \"APPROVE_REFUND\",\n  \"comments\": \"Despite technical ineligibility due to insufficient coach calls, customer has valid service delivery issues. Multiple delays in kit delivery due to logistics problems on our end. Approving as goodwill gesture and to maintain customer satisfaction.\",\n  \"escalationReason\": \"POLICY_EXCEPTION\",\n  \"specialInstructions\": \"Process partial refund of ₹8,000 due to service delivery issues. Schedule quality review meeting to improve logistics process.\",\n  \"customerSatisfactionScore\": 2,\n  \"followUpActions\": [\n    \"Process partial refund of ₹8,000\",\n    \"Schedule quality review meeting\",\n    \"Improve logistics process\",\n    \"Send apology communication\"\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/complaints/review/{{ticket_id_b}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["complaints", "review", "{{ticket_id_b}}"]
+                },
+                "description": "Complaints team approves refund for ineligible user due to service issues"
+              },
+              "response": []
+            },
+            {
+              "name": "Complaints Review - REJECT",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"decision\": \"REJECT\",\n  \"comments\": \"Customer does not meet eligibility criteria. Only completed 2 coach calls out of required 3. No documented service delivery issues. Policy clearly states minimum requirements must be met.\",\n  \"rejectionReason\": \"Insufficient coach calls completed (2/3 required). Treatment duration below minimum threshold.\",\n  \"specialInstructions\": \"Explain policy to customer clearly. Offer to complete remaining coach call. Schedule follow-up in 30 days to reassess.\",\n  \"customerSatisfactionScore\": 3,\n  \"followUpActions\": [\n    \"Explain policy to customer\",\n    \"Offer to complete remaining coach call\",\n    \"Schedule follow-up in 30 days\",\n    \"Document interaction for future reference\"\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/complaints/review/{{ticket_id_b}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["complaints", "review", "{{ticket_id_b}}"]
+                },
+                "description": "Complaints team rejects refund request due to policy violations"
+              },
+              "response": []
+            },
+            {
+              "name": "Complaints Review - PROVIDE_FREE_KIT",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"decision\": \"PROVIDE_FREE_KIT\",\n  \"comments\": \"Customer ineligible for refund but shows genuine concern about treatment progress. Offering free kit and additional coach consultation to improve treatment outcome and customer satisfaction.\",\n  \"freeKitOffer\": {\n    \"quantity\": 2,\n    \"duration\": 3,\n    \"kitType\": \"Hair Growth Advanced Kit\",\n    \"deliveryInstructions\": \"Express delivery within 3-5 business days\"\n  },\n  \"specialInstructions\": \"Provide 2 free kits for 3 months. Schedule mandatory coach call within 1 week. Set up 30-day progress review.\",\n  \"customerSatisfactionScore\": 4,\n  \"followUpActions\": [\n    \"Process free kit delivery\",\n    \"Schedule mandatory coach call\",\n    \"Set up 30-day progress review\",\n    \"Monitor customer satisfaction\"\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/complaints/review/{{ticket_id_b}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["complaints", "review", "{{ticket_id_b}}"]
+                },
+                "description": "Complaints team provides free kit as alternative compensation"
+              },
+              "response": []
+            },
+            {
+              "name": "Complaints Review - SCHEDULE_DOCTOR_CONSULT",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"decision\": \"SCHEDULE_DOCTOR_CONSULT\",\n  \"comments\": \"Complex case with mixed eligibility factors. Customer has completed treatment but coach call documentation unclear. Escalating to doctor for medical review and final decision.\",\n  \"escalationReason\": \"COMPLEX_CASE\",\n  \"specialInstructions\": \"Schedule doctor consultation within 24 hours. Prepare detailed case summary for doctor. Review coach call recordings for clarification.\",\n  \"customerSatisfactionScore\": 3,\n  \"followUpActions\": [\n    \"Schedule doctor consultation within 24 hours\",\n    \"Prepare detailed case summary for doctor\",\n    \"Review coach call recordings for clarification\",\n    \"Notify customer about escalation timeline\"\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/complaints/review/{{ticket_id_b}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["complaints", "review", "{{ticket_id_b}}"]
+                },
+                "description": "Complaints team escalates complex case to doctor for medical review"
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "🚨 Escalation Scenarios",
+          "item": [
+            {
+              "name": "Escalate Ticket - Legal Threat",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Escalation successful\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.success).to.be.true;",
+                      "    pm.expect(jsonData.data.escalationReason).to.eql('LEGAL_THREAT');",
+                      "});",
+                      "",
+                      "// Save escalation ID",
+                      "var responseJson = pm.response.json();",
+                      "pm.collectionVariables.set(\"escalation_id\", responseJson.data.escalationId);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ticketId\": \"{{ticket_id_b}}\",\n  \"escalationReason\": \"LEGAL_THREAT\",\n  \"comments\": \"Customer threatening legal action and consumer court complaint. Mentioned false advertising claims and demanding immediate refund. Aggressive tone and unreasonable demands. Requires senior management attention.\",\n  \"priority\": \"URGENT\",\n  \"deadline\": \"2025-10-14T18:00:00Z\",\n  \"escalatedTo\": \"Legal Team Manager\",\n  \"additionalContext\": [\n    \"Customer mentioned filing consumer court case\",\n    \"Claims false advertising on website\",\n    \"Previous complaints about service delays\",\n    \"Multiple call center escalations\",\n    \"Social media threats mentioned\"\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/complaints/escalate",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["complaints", "escalate"]
+                },
+                "description": "Escalate ticket due to legal threats from customer"
+              },
+              "response": []
+            },
+            {
+              "name": "Escalate Ticket - VIP Customer",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ticketId\": \"{{ticket_id_b}}\",\n  \"escalationReason\": \"VIP_CUSTOMER\",\n  \"comments\": \"High-value customer (₹50,000+ lifetime value) expressing dissatisfaction. Multiple successful referrals in past. Significant social media influence with 10K+ followers. Requires special handling to maintain brand reputation.\",\n  \"priority\": \"HIGH\",\n  \"deadline\": \"2025-10-13T20:00:00Z\",\n  \"escalatedTo\": \"VIP Customer Success Manager\",\n  \"additionalContext\": [\n    \"Lifetime value: ₹52,000\",\n    \"5 successful referrals generated\",\n    \"Social media influencer with 12,500 followers\",\n    \"Previous positive testimonials\",\n    \"Brand ambassador potential\"\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/complaints/escalate",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["complaints", "escalate"]
+                },
+                "description": "Escalate ticket for VIP customer requiring special handling"
+              },
+              "response": []
+            },
+            {
+              "name": "Handle Special Case - Media Attention",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ticketId\": \"{{ticket_id_b}}\",\n  \"caseType\": \"MEDIA_ATTENTION\",\n  \"handlingNotes\": \"Customer's complaint has gained traction on social media. Viral post about treatment failure with company tags. Multiple news outlets showing interest. Immediate damage control required.\",\n  \"immediateActions\": [\n    \"Social media response within 2 hours\",\n    \"Direct customer contact by senior management\",\n    \"Prepare official statement\",\n    \"Coordinate with legal team\",\n    \"Monitor social media mentions\"\n  ],\n  \"restrictions\": [\n    \"No public statements without PR approval\",\n    \"All communications must be pre-approved\",\n    \"Escalate media inquiries to PR team\",\n    \"Document all interactions\"\n  ],\n  \"requiresLegalReview\": true,\n  \"legalTeamContact\": \"Legal Manager Rajesh Kumar\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/complaints/special-case",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["complaints", "special-case"]
+                },
+                "description": "Handle special case with media attention and viral social media posts"
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "📊 Complaints Analytics & Reporting",
+          "item": [
+            {
+              "name": "Get Complaints Review History",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/complaints/history/{{ticket_id_b}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["complaints", "history", "{{ticket_id_b}}"]
+                },
+                "description": "Get complete complaints review history for a ticket"
+              },
+              "response": []
+            },
+            {
+              "name": "List All Complaints Reviews",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/complaints/reviews?decision=APPROVE_REFUND&page=1&limit=10",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["complaints", "reviews"],
+                  "query": [
+                    {
+                      "key": "decision",
+                      "value": "APPROVE_REFUND"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                },
+                "description": "List all complaints reviews with filtering by decision type"
+              },
+              "response": []
+            },
+            {
+              "name": "List Escalations",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/complaints/escalations?reason=LEGAL_THREAT&status=OPEN&page=1&limit=5",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["complaints", "escalations"],
+                  "query": [
+                    {
+                      "key": "reason",
+                      "value": "LEGAL_THREAT"
+                    },
+                    {
+                      "key": "status",
+                      "value": "OPEN"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "5"
+                    }
+                  ]
+                },
+                "description": "List all escalations with filtering options"
+              },
+              "response": []
+            },
+            {
+              "name": "Complaints Dashboard",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/complaints/dashboard",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["complaints", "dashboard"]
+                },
+                "description": "Get complaints dashboard with statistics and performance metrics"
+              },
+              "response": []
+            },
+            {
+              "name": "List Special Cases",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/complaints/special-cases?caseType=MEDIA_ATTENTION&riskLevel=CRITICAL",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["complaints", "special-cases"],
+                  "query": [
+                    {
+                      "key": "caseType",
+                      "value": "MEDIA_ATTENTION"
+                    },
+                    {
+                      "key": "riskLevel",
+                      "value": "CRITICAL"
+                    }
+                  ]
+                },
+                "description": "List special cases requiring senior management attention"
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "🔄 Phase 3 Integration Testing",
+      "item": [
+        {
+          "name": "Complete Phase 3 Workflow - Category A",
+          "item": [
+            {
+              "name": "1️⃣ Send Ticket Created Notification",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ticketId\": \"{{ticket_id_a}}\",\n  \"customerData\": {\n    \"name\": \"Arjun Sharma\",\n    \"phoneNumber\": \"+919876543210\",\n    \"email\": \"arjun.sharma@example.com\",\n    \"tat\": \"48 hours\",\n    \"slot\": \"2025-10-13T10:00:00Z\"\n  }\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/communications/notifications/ticket-created",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["communications", "notifications", "ticket-created"]
+                },
+                "description": "Step 1: Notify customer about ticket creation and doctor assignment"
+              },
+              "response": []
+            },
+            {
+              "name": "2️⃣ Doctor Reviews Eligibility",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/doctor/checklist/{{ticket_id_a}}?includeDetailedAnalysis=true",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["doctor", "checklist", "{{ticket_id_a}}"],
+                  "query": [
+                    {
+                      "key": "includeDetailedAnalysis",
+                      "value": "true"
+                    }
+                  ]
+                },
+                "description": "Step 2: Doctor reviews eligibility checklist before consultation"
+              },
+              "response": []
+            },
+            {
+              "name": "3️⃣ Doctor Conducts Consultation",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"doctorInput\": {\n    \"verdict\": \"APPROVED\",\n    \"comments\": \"Complete Category A workflow test. Patient meets all criteria. Approving full refund.\",\n    \"prescribeFreeKit\": false,\n    \"followUpRequired\": false\n  },\n  \"callAttempts\": [\n    {\n      \"attemptNumber\": 1,\n      \"scheduledTime\": \"2025-10-13T10:00:00Z\",\n      \"notes\": \"Successful consultation\",\n      \"outcome\": \"SUCCESSFUL\"\n    }\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/doctor/consult/{{ticket_id_a}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["doctor", "consult", "{{ticket_id_a}}"]
+                },
+                "description": "Step 3: Doctor conducts consultation and approves refund"
+              },
+              "response": []
+            },
+            {
+              "name": "4️⃣ Send Refund Approved Notification",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ticketId\": \"{{ticket_id_a}}\",\n  \"customerData\": {\n    \"name\": \"Arjun Sharma\",\n    \"phoneNumber\": \"+919876543210\",\n    \"email\": \"arjun.sharma@example.com\",\n    \"amount\": 15750,\n    \"refundMethod\": \"PREPAID_CARD\",\n    \"trackingId\": \"TXN123456789\",\n    \"bankDetailsLink\": \"https://portal.traya.health/bank-details\"\n  }\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/communications/notifications/refund-approved",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["communications", "notifications", "refund-approved"]
+                },
+                "description": "Step 4: Notify customer about refund approval"
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Complete Phase 3 Workflow - Category B",
+          "item": [
+            {
+              "name": "1️⃣ Complaints Reviews Ineligible Ticket",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"decision\": \"PROVIDE_FREE_KIT\",\n  \"comments\": \"Complete Category B workflow test. Customer ineligible but providing compensation.\",\n  \"freeKitOffer\": {\n    \"quantity\": 1,\n    \"duration\": 2,\n    \"kitType\": \"Hair Growth Starter Kit\",\n    \"deliveryInstructions\": \"Standard delivery within 5-7 business days\"\n  },\n  \"specialInstructions\": \"Process free kit delivery and schedule coach call within 1 week.\",\n  \"followUpActions\": [\n    \"Process free kit\",\n    \"Schedule coach call\"\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/complaints/review/{{ticket_id_b}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["complaints", "review", "{{ticket_id_b}}"]
+                },
+                "description": "Step 1: Complaints team reviews and provides alternative compensation"
+              },
+              "response": []
+            },
+            {
+              "name": "2️⃣ Send Refund Rejected with Offer",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ticketId\": \"{{ticket_id_b}}\",\n  \"customerData\": {\n    \"name\": \"Vikash Gupta\",\n    \"phoneNumber\": \"+919876543214\",\n    \"email\": \"vikash.gupta@example.com\",\n    \"reason\": \"Insufficient coach calls (2/3 required). Alternative offer: Free kit and additional consultation available. Support: +91-9876543210\"\n  }\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/communications/notifications/refund-rejected",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["communications", "notifications", "refund-rejected"]
+                },
+                "description": "Step 2: Notify customer about rejection with alternative offer"
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Set default values if not already set",
+          "if (!pm.collectionVariables.get('ticket_id_a')) {",
+          "    console.log('⚠️ Ticket IDs not set. Please create tickets first using Phase 2.2 collection');",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Global test to log response time and basic validation",
+          "pm.test(`✅ Response time under 5 seconds`, function () {",
+          "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+          "});",
+          "",
+          "// Log any errors for debugging",
+          "if (pm.response.code >= 400) {",
+          "    console.log('❌ Error Response:', pm.response.json());",
+          "}"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,1119 @@
+{
+  "info": {
+    "name": "HealthService - Phase 2.2 Tickets Module",
+    "description": "Comprehensive test collection for Phase 2.2 Tickets Module endpoints with realistic scenarios including Category A (eligible) and Category B (ineligible) workflows, auto-assignment, and verdict updates.",
+    "version": "2.0.0",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3003",
+      "type": "string"
+    },
+    {
+      "key": "arjun_user_id",
+      "value": "{{arjun_user_id}}",
+      "description": "Category A Eligible User - 5-month treatment, 4 coach calls, 5 kits"
+    },
+    {
+      "key": "priya_user_id", 
+      "value": "{{priya_user_id}}",
+      "description": "Category A Eligible User - 8-month treatment, 5 coach calls, 8 kits"
+    },
+    {
+      "key": "rohit_user_id",
+      "value": "{{rohit_user_id}}",
+      "description": "Category A Eligible User - 12-month treatment, 8 coach calls, 12 kits"
+    },
+    {
+      "key": "anaya_user_id",
+      "value": "{{anaya_user_id}}",
+      "description": "Category A Eligible User - 5-month treatment, 3 coach calls, 5 kits"
+    },
+    {
+      "key": "vikash_user_id",
+      "value": "{{vikash_user_id}}",
+      "description": "Category B Ineligible User - Insufficient coach calls (2/3)"
+    },
+    {
+      "key": "sneha_user_id",
+      "value": "{{sneha_user_id}}",
+      "description": "Category B Ineligible User - Previous refund received"
+    },
+    {
+      "key": "karan_user_id",
+      "value": "{{karan_user_id}}",
+      "description": "Category B Ineligible User - Insufficient kits (3/5)"
+    },
+    {
+      "key": "meera_user_id",
+      "value": "{{meera_user_id}}",
+      "description": "Edge Case User - Various eligibility issues"
+    },
+    {
+      "key": "ticket_id_a",
+      "value": "",
+      "description": "Category A Ticket ID - set dynamically from responses"
+    },
+    {
+      "key": "ticket_id_b",
+      "value": "",
+      "description": "Category B Ticket ID - set dynamically from responses"
+    }
+  ],
+  "item": [
+    {
+      "name": "📋 Phase 2.2 - Tickets Module Complete Workflow",
+      "item": [
+        {
+          "name": "🚀 Pre-Test Setup",
+          "item": [
+            {
+              "name": "Get All Users (for UUIDs)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/users?limit=10",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users"],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                },
+                "description": "Get all users to extract UUIDs for testing. Copy user IDs to collection variables."
+              },
+              "response": []
+            },
+            {
+              "name": "Health Check - Tickets Service",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/tickets/health",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["tickets", "health"]
+                },
+                "description": "Verify tickets service is running and accessible"
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "🎯 Category A Workflow (Eligible Users → Doctor Assignment)",
+          "item": [
+            {
+              "name": "🟢 Create Refund Request - Arjun (Category A)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Test response structure and save ticket ID",
+                      "pm.test(\"Status code is 201\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"Response has required fields\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.have.property('ticketId');",
+                      "    pm.expect(jsonData).to.have.property('category');",
+                      "    pm.expect(jsonData).to.have.property('assignedTo');",
+                      "    pm.expect(jsonData).to.have.property('status');",
+                      "});",
+                      "",
+                      "pm.test(\"User is Category A\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.category).to.eql('A');",
+                      "});",
+                      "",
+                      "pm.test(\"Assigned to DOCTOR\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.assignedTo).to.eql('DOCTOR');",
+                      "});",
+                      "",
+                      "// Save ticket ID for subsequent tests",
+                      "var responseJson = pm.response.json();",
+                      "pm.collectionVariables.set(\"ticket_id_a\", responseJson.ticketId);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{arjun_user_id}}\",\n  \"source\": \"APP\",\n  \"reason\": \"Product not working as expected after 4 months of consistent usage\",\n  \"description\": \"I have been using Traya hair care products for 4 months now with 4 coach calls completed, but I'm not seeing the promised results. I would like to request a money-back refund as per your guarantee policy.\",\n  \"urgency\": \"MEDIUM\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/tickets/refund",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["tickets", "refund"]
+                },
+                "description": "Create refund request for Arjun (eligible user). Should be automatically assigned to DOCTOR as Category A."
+              },
+              "response": []
+            },
+            {
+              "name": "🔍 Get Ticket Details - Category A",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/tickets/{{ticket_id_a}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["tickets", "{{ticket_id_a}}"]
+                },
+                "description": "Get detailed information about the Category A ticket including eligibility assessment"
+              },
+              "response": []
+            },
+            {
+              "name": "🎯 Auto-Assign Ticket (if needed)",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/tickets/{{ticket_id_a}}/assign",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["tickets", "{{ticket_id_a}}", "assign"]
+                },
+                "description": "Auto-assign ticket based on category. Category A should go to DOCTOR."
+              },
+              "response": []
+            },
+            {
+              "name": "✅ Doctor Approval Verdict",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"verdict\": \"APPROVED\",\n  \"comments\": \"User meets all eligibility criteria. 5-month treatment completed with all 5 kits delivered on time. 4 coach calls completed which exceeds minimum requirement. No previous refund history. Approved for full refund processing.\",\n  \"reviewedBy\": \"Dr. Sarah Wilson\",\n  \"nextSteps\": \"Forward to Finance team for refund processing\",\n  \"refundAmount\": 15750,\n  \"priority\": \"HIGH\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/tickets/{{ticket_id_a}}/verdict",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["tickets", "{{ticket_id_a}}", "verdict"]
+                },
+                "description": "Doctor approves the refund request after reviewing eligibility criteria"
+              },
+              "response": []
+            },
+            {
+              "name": "🟢 Create Another Category A Ticket - Priya (COD + Prepaid Mix)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Save another ticket ID for testing",
+                      "var responseJson = pm.response.json();",
+                      "pm.collectionVariables.set(\"priya_ticket_id\", responseJson.ticketId);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{priya_user_id}}\",\n  \"source\": \"CRM\",\n  \"reason\": \"No improvement seen after 8-month treatment\",\n  \"description\": \"Customer called support center reporting no visible improvement after completing 8-month treatment plan with all kits delivered and 5 coach consultations completed. Customer has mix of COD and prepaid orders.\",\n  \"urgency\": \"HIGH\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/tickets/refund",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["tickets", "refund"]
+                },
+                "description": "Create refund request for Priya (8-month treatment, mixed payment methods)"
+              },
+              "response": []
+            },
+            {
+              "name": "❌ Doctor Rejection Verdict - Extra Treatment Needed",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"verdict\": \"REJECTED\",\n  \"comments\": \"After reviewing the case, patient shows marginal improvement. Recommend additional 3-month treatment with modified regimen before considering refund. Patient's hair growth pattern suggests treatment is working but needs more time.\",\n  \"reviewedBy\": \"Dr. Rajesh Kumar\",\n  \"nextSteps\": \"Offer additional 3-month treatment plan with 20% discount\",\n  \"rejectionReason\": \"EXTRA_TREATMENT_NEEDED\",\n  \"recommendedActions\": [\"Continue treatment for 3 more months\", \"Schedule follow-up consultation\", \"Modify treatment plan\"],\n  \"priority\": \"MEDIUM\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/tickets/{{priya_ticket_id}}/verdict",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["tickets", "{{priya_ticket_id}}", "verdict"]
+                },
+                "description": "Doctor rejects refund request suggesting additional treatment"
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "🚨 Category B Workflow (Ineligible Users → Complaints Assignment)",
+          "item": [
+            {
+              "name": "🔴 Create Refund Request - Vikash (Category B - Insufficient Coach Calls)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"User is Category B\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.category).to.eql('B');",
+                      "});",
+                      "",
+                      "pm.test(\"Assigned to COMPLAINTS\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.assignedTo).to.eql('COMPLAINTS');",
+                      "});",
+                      "",
+                      "// Save ticket ID for subsequent tests",
+                      "var responseJson = pm.response.json();",
+                      "pm.collectionVariables.set(\"ticket_id_b\", responseJson.ticketId);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{vikash_user_id}}\",\n  \"source\": \"APP\",\n  \"reason\": \"Product not effective, want money back\",\n  \"description\": \"I have been using Traya products for 5 months but not seeing results. I want my money back as promised in your guarantee.\",\n  \"urgency\": \"HIGH\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/tickets/refund",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["tickets", "refund"]
+                },
+                "description": "Create refund request for Vikash (ineligible due to insufficient coach calls). Should be assigned to COMPLAINTS as Category B."
+              },
+              "response": []
+            },
+            {
+              "name": "🔍 Get Category B Ticket Details",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/tickets/{{ticket_id_b}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["tickets", "{{ticket_id_b}}"]
+                },
+                "description": "Get detailed information about the Category B ticket including ineligibility reasons"
+              },
+              "response": []
+            },
+            {
+              "name": "🎁 Complaints Team Verdict - Provide Free Kit",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"verdict\": \"PROVIDE_FREE_KIT\",\n  \"comments\": \"User is ineligible for refund due to insufficient coach calls (2 completed vs 3 required). However, considering customer dissatisfaction, we'll provide 1 free kit and schedule additional coach consultation to help complete treatment properly.\",\n  \"reviewedBy\": \"Agent Priya Sharma\",\n  \"nextSteps\": \"Send free kit and schedule mandatory coach call\",\n  \"compensationType\": \"FREE_KIT\",\n  \"compensationValue\": 2500,\n  \"additionalActions\": [\"Schedule coach call\", \"Provide usage guidance\", \"Follow up in 30 days\"],\n  \"priority\": \"MEDIUM\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/tickets/{{ticket_id_b}}/verdict",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["tickets", "{{ticket_id_b}}", "verdict"]
+                },
+                "description": "Complaints team provides alternative compensation due to ineligibility"
+              },
+              "response": []
+            },
+            {
+              "name": "🔴 Create Refund Request - Sneha (Previous Refund Received)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "var responseJson = pm.response.json();",
+                      "pm.collectionVariables.set(\"sneha_ticket_id\", responseJson.ticketId);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{sneha_user_id}}\",\n  \"source\": \"CRM\",\n  \"reason\": \"Still not satisfied with results, need another refund\",\n  \"description\": \"Customer calling again for refund. Claims previous refund was not sufficient and wants additional compensation. Customer seems agitated.\",\n  \"urgency\": \"HIGH\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/tickets/refund",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["tickets", "refund"]
+                },
+                "description": "Create refund request for Sneha (ineligible due to previous refund received)"
+              },
+              "response": []
+            },
+            {
+              "name": "❌ Complaints Team Rejection - Previous Refund Policy",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"verdict\": \"REJECT\",\n  \"comments\": \"Customer has already received a refund of ₹12,000 on 2024-08-15. As per company policy, only one money-back refund is allowed per customer. Previous refund was processed properly and customer was informed about the one-time policy.\",\n  \"reviewedBy\": \"Senior Agent Rahul Mehta\",\n  \"nextSteps\": \"Inform customer about policy and close ticket\",\n  \"rejectionReason\": \"PREVIOUS_REFUND_RECEIVED\",\n  \"policyReference\": \"Money-back guarantee policy section 2.3\",\n  \"finalDecision\": true,\n  \"priority\": \"LOW\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/tickets/{{sneha_ticket_id}}/verdict",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["tickets", "{{sneha_ticket_id}}", "verdict"]
+                },
+                "description": "Complaints team rejects due to previous refund policy violation"
+              },
+              "response": []
+            },
+            {
+              "name": "🔴 Create Refund Request - Karan (Insufficient Kits)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "var responseJson = pm.response.json();",
+                      "pm.collectionVariables.set(\"karan_ticket_id\", responseJson.ticketId);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{karan_user_id}}\",\n  \"source\": \"APP\",\n  \"reason\": \"Not happy with treatment, threatening legal action\",\n  \"description\": \"Customer is extremely unhappy and threatening to take legal action. Claims false advertising and wants immediate refund. Customer has only ordered 3 kits out of required 5 for the treatment plan.\",\n  \"urgency\": \"CRITICAL\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/tickets/refund",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["tickets", "refund"]
+                },
+                "description": "Create refund request for Karan (ineligible due to insufficient kits + legal threat)"
+              },
+              "response": []
+            },
+            {
+              "name": "⚖️ Complaints Team Escalation - Legal Threat Handling",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"verdict\": \"ESCALATE_TO_LEGAL\",\n  \"comments\": \"Customer is threatening legal action and is ineligible for refund due to incomplete treatment (3/5 kits purchased). Given the legal threat and to maintain goodwill, recommending partial refund and legal team consultation.\",\n  \"reviewedBy\": \"Team Lead Amit Khanna\",\n  \"nextSteps\": \"Escalate to legal team and offer goodwill gesture\",\n  \"escalationReason\": \"LEGAL_THREAT\",\n  \"recommendedCompensation\": \"50% of amount paid\",\n  \"legalNotification\": true,\n  \"priority\": \"CRITICAL\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/tickets/{{karan_ticket_id}}/verdict",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["tickets", "{{karan_ticket_id}}", "verdict"]
+                },
+                "description": "Complaints team escalates due to legal threat despite ineligibility"
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "📊 Ticket Management & Analytics",
+          "item": [
+            {
+              "name": "📋 List All Tickets",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/tickets",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["tickets"]
+                },
+                "description": "Get all tickets without any filters"
+              },
+              "response": []
+            },
+            {
+              "name": "🔍 Filter Tickets by Category A",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/tickets?category=A&limit=10",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["tickets"],
+                  "query": [
+                    {
+                      "key": "category",
+                      "value": "A"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                },
+                "description": "Get all Category A (eligible) tickets"
+              },
+              "response": []
+            },
+            {
+              "name": "🔍 Filter Tickets by Category B",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/tickets?category=B&limit=10",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["tickets"],
+                  "query": [
+                    {
+                      "key": "category",
+                      "value": "B"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                },
+                "description": "Get all Category B (ineligible) tickets"
+              },
+              "response": []
+            },
+            {
+              "name": "🏥 Filter Tickets Assigned to Doctor",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/tickets?assignedTo=DOCTOR&status=ASSIGNED",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["tickets"],
+                  "query": [
+                    {
+                      "key": "assignedTo",
+                      "value": "DOCTOR"
+                    },
+                    {
+                      "key": "status",
+                      "value": "ASSIGNED"
+                    }
+                  ]
+                },
+                "description": "Get all tickets assigned to doctor that are still pending"
+              },
+              "response": []
+            },
+            {
+              "name": "📞 Filter Tickets Assigned to Complaints",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/tickets?assignedTo=COMPLAINTS&status=IN_PROGRESS",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["tickets"],
+                  "query": [
+                    {
+                      "key": "assignedTo",
+                      "value": "COMPLAINTS"
+                    },
+                    {
+                      "key": "status",
+                      "value": "IN_PROGRESS"
+                    }
+                  ]
+                },
+                "description": "Get all tickets assigned to complaints team in progress"
+              },
+              "response": []
+            },
+            {
+              "name": "📊 Filter by Status - Resolved",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/tickets?status=RESOLVED&sortBy=updatedAt&sortOrder=DESC",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["tickets"],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "RESOLVED"
+                    },
+                    {
+                      "key": "sortBy",
+                      "value": "updatedAt"
+                    },
+                    {
+                      "key": "sortOrder",
+                      "value": "DESC"
+                    }
+                  ]
+                },
+                "description": "Get all resolved tickets sorted by latest update"
+              },
+              "response": []
+            },
+            {
+              "name": "🚨 Filter by Urgency - Critical",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/tickets?urgency=CRITICAL&limit=5",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["tickets"],
+                  "query": [
+                    {
+                      "key": "urgency",
+                      "value": "CRITICAL"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "5"
+                    }
+                  ]
+                },
+                "description": "Get critical urgency tickets (like legal threats)"
+              },
+              "response": []
+            },
+            {
+              "name": "📱 Filter by Source - APP",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/tickets?source=APP&page=1&limit=10",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["tickets"],
+                  "query": [
+                    {
+                      "key": "source",
+                      "value": "APP"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                },
+                "description": "Get tickets created via mobile app"
+              },
+              "response": []
+            },
+            {
+              "name": "🏢 Filter by Source - CRM",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/tickets?source=CRM&page=1&limit=10",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["tickets"],
+                  "query": [
+                    {
+                      "key": "source",
+                      "value": "CRM"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                },
+                "description": "Get tickets created via CRM (customer support calls)"
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "🔄 Edge Cases & Error Handling",
+          "item": [
+            {
+              "name": "❌ Invalid User ID - Create Ticket",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"invalid-uuid-format\",\n  \"source\": \"APP\",\n  \"reason\": \"Testing invalid UUID\",\n  \"description\": \"This should fail validation\",\n  \"urgency\": \"LOW\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/tickets/refund",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["tickets", "refund"]
+                },
+                "description": "Test validation error handling for invalid UUID format"
+              },
+              "response": []
+            },
+            {
+              "name": "❌ Nonexistent User ID - Create Ticket",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"123e4567-e89b-12d3-a456-426614174999\",\n  \"source\": \"APP\",\n  \"reason\": \"Testing nonexistent user\",\n  \"description\": \"This should fail because user doesn't exist\",\n  \"urgency\": \"MEDIUM\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/tickets/refund",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["tickets", "refund"]
+                },
+                "description": "Test error handling for nonexistent user ID"
+              },
+              "response": []
+            },
+            {
+              "name": "❌ Missing Required Fields",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{arjun_user_id}}\",\n  \"source\": \"APP\"\n  // Missing required 'reason' field\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/tickets/refund",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["tickets", "refund"]
+                },
+                "description": "Test validation error for missing required fields"
+              },
+              "response": []
+            },
+            {
+              "name": "❌ Invalid Ticket ID - Get Ticket",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/tickets/invalid-ticket-id",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["tickets", "invalid-ticket-id"]
+                },
+                "description": "Test error handling for invalid ticket ID format"
+              },
+              "response": []
+            },
+            {
+              "name": "❌ Nonexistent Ticket ID - Update Verdict",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"verdict\": \"APPROVED\",\n  \"comments\": \"This should fail\",\n  \"reviewedBy\": \"Test Doctor\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/tickets/123e4567-e89b-12d3-a456-426614174999/verdict",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["tickets", "123e4567-e89b-12d3-a456-426614174999", "verdict"]
+                },
+                "description": "Test error handling for nonexistent ticket ID"
+              },
+              "response": []
+            },
+            {
+              "name": "❌ Invalid Verdict Type",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"verdict\": \"INVALID_VERDICT_TYPE\",\n  \"comments\": \"Testing invalid verdict\",\n  \"reviewedBy\": \"Test Agent\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/tickets/{{ticket_id_a}}/verdict",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["tickets", "{{ticket_id_a}}", "verdict"]
+                },
+                "description": "Test validation error for invalid verdict types"
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "🧪 Integration with Eligibility Service",
+          "item": [
+            {
+              "name": "🔍 Check Eligibility Before Creating Ticket - Arjun",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/eligibility/check/{{arjun_user_id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["eligibility", "check", "{{arjun_user_id}}"]
+                },
+                "description": "Check eligibility status before creating ticket to understand Category A assignment"
+              },
+              "response": []
+            },
+            {
+              "name": "🔍 Check Eligibility - Vikash (Category B)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/eligibility/check/{{vikash_user_id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["eligibility", "check", "{{vikash_user_id}}"]
+                },
+                "description": "Check eligibility status to understand Category B assignment and ineligibility reasons"
+              },
+              "response": []
+            },
+            {
+              "name": "📊 Get Ineligibility Reasons - Sneha",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/eligibility/reasons/{{sneha_user_id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["eligibility", "reasons", "{{sneha_user_id}}"]
+                },
+                "description": "Get detailed ineligibility reasons for Category B user"
+              },
+              "response": []
+            },
+            {
+              "name": "🎯 User Classification - Karan",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/eligibility/classify/{{karan_user_id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["eligibility", "classify", "{{karan_user_id}}"]
+                },
+                "description": "Get user category classification that determines ticket assignment"
+              },
+              "response": []
+            },
+            {
+              "name": "📊 Bulk Eligibility Check - All Test Users",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userIds\": [\n    \"{{arjun_user_id}}\",\n    \"{{priya_user_id}}\",\n    \"{{rohit_user_id}}\",\n    \"{{vikash_user_id}}\",\n    \"{{sneha_user_id}}\",\n    \"{{karan_user_id}}\"\n  ],\n  \"includeDetails\": true,\n  \"concurrency\": 3\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/eligibility/bulk-check",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["eligibility", "bulk-check"]
+                },
+                "description": "Bulk check eligibility for all test users to see Category A vs B distribution"
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "💼 Business Workflow Scenarios",
+          "item": [
+            {
+              "name": "📈 Complete Category A Workflow (Rohit - 12-month treatment)",
+              "item": [
+                {
+                  "name": "1️⃣ Create Refund Request - Rohit",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "var responseJson = pm.response.json();",
+                          "pm.collectionVariables.set(\"rohit_ticket_id\", responseJson.ticketId);"
+                        ],
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"userId\": \"{{rohit_user_id}}\",\n  \"source\": \"CRM\",\n  \"reason\": \"Completed 12-month treatment without satisfactory results\",\n  \"description\": \"Customer has completed full 12-month treatment plan with all 12 kits delivered and 8 coach consultations. Mix of COD and prepaid orders. Customer reports minimal improvement and seeks refund as per guarantee policy.\",\n  \"urgency\": \"MEDIUM\"\n}"
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/tickets/refund",
+                      "host": ["{{baseUrl}}"],
+                      "path": ["tickets", "refund"]
+                    },
+                    "description": "Create ticket for Rohit (12-month complete treatment)"
+                  },
+                  "response": []
+                },
+                {
+                  "name": "2️⃣ Auto-assign to Doctor",
+                  "request": {
+                    "method": "PATCH",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/tickets/{{rohit_ticket_id}}/assign",
+                      "host": ["{{baseUrl}}"],
+                      "path": ["tickets", "{{rohit_ticket_id}}", "assign"]
+                    },
+                    "description": "Auto-assign Rohit's ticket to doctor (Category A)"
+                  },
+                  "response": []
+                },
+                {
+                  "name": "3️⃣ Get Ticket Status",
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/tickets/{{rohit_ticket_id}}",
+                      "host": ["{{baseUrl}}"],
+                      "path": ["tickets", "{{rohit_ticket_id}}"]
+                    },
+                    "description": "Check ticket status and eligibility details"
+                  },
+                  "response": []
+                },
+                {
+                  "name": "4️⃣ Doctor Approval with COD Handling",
+                  "request": {
+                    "method": "PATCH",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"verdict\": \"APPROVED\",\n  \"comments\": \"Patient completed 12-month treatment with excellent compliance. All 12 kits delivered within timeframe, 8 coach calls completed (above minimum). Mixed COD/Prepaid orders require bank details collection for COD portion. Approved for full refund.\",\n  \"reviewedBy\": \"Dr. Neha Gupta\",\n  \"nextSteps\": \"Forward to Finance team - collect bank details for COD orders\",\n  \"refundAmount\": 31500,\n  \"specialInstructions\": \"COD orders require bank details collection form\",\n  \"priority\": \"HIGH\"\n}"
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/tickets/{{rohit_ticket_id}}/verdict",
+                      "host": ["{{baseUrl}}"],
+                      "path": ["tickets", "{{rohit_ticket_id}}", "verdict"]
+                    },
+                    "description": "Doctor approves with special COD handling instructions"
+                  },
+                  "response": []
+                }
+              ]
+            },
+            {
+              "name": "🔄 Complete Category B Escalation (Meera - Edge Case)",
+              "item": [
+                {
+                  "name": "1️⃣ Create Refund Request - Meera",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "var responseJson = pm.response.json();",
+                          "pm.collectionVariables.set(\"meera_ticket_id\", responseJson.ticketId);"
+                        ],
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"userId\": \"{{meera_user_id}}\",\n  \"source\": \"APP\",\n  \"reason\": \"Multiple issues with treatment and service\",\n  \"description\": \"Customer has multiple complaints: late kit deliveries, poor coach call quality, and no visible results. Has sent multiple emails and social media complaints. Demanding immediate resolution.\",\n  \"urgency\": \"HIGH\"\n}"
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/tickets/refund",
+                      "host": ["{{baseUrl}}"],
+                      "path": ["tickets", "refund"]
+                    },
+                    "description": "Create complex edge case ticket for Meera"
+                  },
+                  "response": []
+                },
+                {
+                  "name": "2️⃣ Complaints Team Initial Review",
+                  "request": {
+                    "method": "PATCH",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"verdict\": \"SCHEDULE_DOCTOR_CONSULT\",\n  \"comments\": \"Complex case with multiple service issues. While user may not meet strict eligibility criteria, the service delivery problems warrant doctor review. Recommending escalation to doctor for comprehensive evaluation.\",\n  \"reviewedBy\": \"Senior Agent Kavita Singh\",\n  \"nextSteps\": \"Escalate to doctor for special consideration\",\n  \"escalationReason\": \"SERVICE_DELIVERY_ISSUES\",\n  \"specialHandling\": true,\n  \"priority\": \"HIGH\"\n}"
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/tickets/{{meera_ticket_id}}/verdict",
+                      "host": ["{{baseUrl}}"],
+                      "path": ["tickets", "{{meera_ticket_id}}", "verdict"]
+                    },
+                    "description": "Complaints team escalates to doctor for special review"
+                  },
+                  "response": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Set collection variables if not already set",
+          "if (!pm.collectionVariables.get('arjun_user_id')) {",
+          "    console.log('⚠️ User IDs not set. Please run \"Get All Users\" first to get UUIDs');",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Global test to log response time",
+          "pm.test(`Response time is acceptable`, function () {",
+          "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+          "});"
+        ]
+      }
+    }
+  ]
+}

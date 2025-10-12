@@ -7,6 +7,8 @@ import { Order } from '../orders/entities/order.entity';
 import { OrderItem } from '../orders/entities/order-item.entity';
 import { Ticket } from '../tickets/entities/ticket.entity';
 import { OrderStatus, PaymentMethod } from '../common/enums';
+import { seedCommunicationLogs } from './seed-communication-logs';
+import { CommunicationLog } from '../tickets/entities/communication-log.entity';
 
 @Injectable()
 export class SeedService {
@@ -19,24 +21,40 @@ export class SeedService {
     private orderRepository: Repository<Order>,
     @InjectRepository(OrderItem)
     private orderItemRepository: Repository<OrderItem>,
+    @InjectRepository(CommunicationLog)
+    private communicationLogRepository: Repository<CommunicationLog>,
   ) {}
 
   async seedDatabase(): Promise<void> {
-    console.log('🌱 Starting database seeding...');
+    // console.log('🌱 Starting database seeding...');
 
-    // Clear existing data
-    await this.clearDatabase();
+    // // Clear existing data
+    // await this.clearDatabase();
 
-    // Create demo users with different eligibility scenarios
-    const users = await this.createDemoUsers();
+    // // Create demo users with different eligibility scenarios
+    // const users = await this.createDemoUsers();
 
-    // Create orders for each user
-    for (const user of users) {
-      await this.createOrdersForUser(user);
-      await this.createCoachCallsForUser(user);
-    }
+    // // Create orders for each user
+    // for (const user of users) {
+    //   await this.createOrdersForUser(user);
+    //   await this.createCoachCallsForUser(user);
+    // }
+
+    // Seed communication logs (fresh demo)
+    await this.seedCommunicationLogsOnly();
 
     console.log('🌱 Database seeding completed!');
+  }
+
+  // Only seed communication logs, do not clear any other data
+  async seedCommunicationLogsOnly(): Promise<void> {
+    // Check if communication_logs table already has data
+    const count = await this.communicationLogRepository.count();
+    if (count > 0) {
+      console.log('ℹ️  Communication logs already seeded, skipping.');
+      return;
+    }
+    await seedCommunicationLogs(this.communicationLogRepository);
   }
 
   private async clearDatabase(): Promise<void> {
@@ -45,30 +63,22 @@ export class SeedService {
     // Clear tables with foreign key dependencies first using query builder
     const orderItemCount = await this.orderItemRepository.count();
     if (orderItemCount > 0) {
-      await this.orderItemRepository.createQueryBuilder()
-        .delete()
-        .execute();
+      await this.orderItemRepository.createQueryBuilder().delete().execute();
     }
 
     const orderCount = await this.orderRepository.count();
     if (orderCount > 0) {
-      await this.orderRepository.createQueryBuilder()
-        .delete()
-        .execute();
+      await this.orderRepository.createQueryBuilder().delete().execute();
     }
 
     const coachCallCount = await this.coachCallRepository.count();
     if (coachCallCount > 0) {
-      await this.coachCallRepository.createQueryBuilder()
-        .delete()
-        .execute();
+      await this.coachCallRepository.createQueryBuilder().delete().execute();
     }
 
     const userCount = await this.userRepository.count();
     if (userCount > 0) {
-      await this.userRepository.createQueryBuilder()
-        .delete()
-        .execute();
+      await this.userRepository.createQueryBuilder().delete().execute();
     }
 
     console.log('🗑️  Database cleared!');
