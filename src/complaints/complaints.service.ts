@@ -23,7 +23,7 @@ import {
 import { TicketsService } from '../tickets/tickets.service';
 import { EligibilityService } from '../eligibility/eligibility.service';
 import { CommunicationsService } from '../communications/communications.service';
-import { ComplaintsVerdict } from 'src/common/enums';
+import { ComplaintsVerdict } from '../common/enums';
 
 /**
  * Complaints Service implementing comprehensive review and escalation workflow
