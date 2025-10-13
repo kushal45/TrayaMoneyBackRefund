@@ -196,7 +196,7 @@ export class RefundCalculationService {
     const calculationResult = await this.calculateRefundAmount(userId);
 
     // Check if calculation already exists for this ticket
-    let existingCalculation = await this.refundCalculationRepository.findOne({
+    const existingCalculation = await this.refundCalculationRepository.findOne({
       where: { ticketId },
     });
 
@@ -265,6 +265,7 @@ export class RefundCalculationService {
 
     refundCalculation.approvedAmount = approvedAmount;
     refundCalculation.status = RefundStatus.APPROVED;
+    refundCalculation.ticketId = ticketId;
 
     if (processingNotes) {
       refundCalculation.processingNotes = processingNotes;

@@ -1,4 +1,12 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  ManyToOne,
+  JoinColumn,
+} from 'typeorm';
 import { Ticket } from './ticket.entity';
 import { RefundStatus } from '../../common/enums';
 
@@ -50,7 +58,7 @@ export class RefundCalculation {
   processedAt: Date;
 
   // Relationships
-  @ManyToOne(() => Ticket, ticket => ticket.refundCalculations)
+  @ManyToOne(() => Ticket, (ticket) => ticket.refundCalculations)
   @JoinColumn({ name: 'ticketId' })
   ticket: Ticket;
 
