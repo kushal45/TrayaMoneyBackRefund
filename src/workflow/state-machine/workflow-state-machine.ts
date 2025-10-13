@@ -5,6 +5,7 @@ import {
   WorkflowEvent,
   WorkflowContext,
   WorkflowError,
+  TicketCategory,
 } from '../interfaces/workflow.interfaces';
 
 /**
@@ -659,7 +660,7 @@ export class WorkflowStateMachine implements IWorkflowStateMachine {
       event === WorkflowEvent.CATEGORY_ASSIGNED
     ) {
       nextState =
-        context.category === 'A'
+        context.category === TicketCategory.A
           ? WorkflowState.DOCTOR_ASSIGNMENT
           : WorkflowState.COMPLAINTS_ASSIGNMENT;
     }

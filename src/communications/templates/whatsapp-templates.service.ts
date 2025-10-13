@@ -82,7 +82,7 @@ export class WhatsAppTemplatesService {
           ? `*For COD orders:* Please provide your bank details using this secure link: ${data.bankDetailsLink || 'Link will be shared separately'}\n\n`
           : '*Refund will be processed* to your original payment method.\n\n'
       }` +
-      `Thank you for choosing Traya. We appreciate your trust! 🙏\n\n` +
+      `Thank you for choosing Traya. We appreciate your trust! \n\n` +
       `*Team Traya*`,
 
     [WhatsAppTemplateType.REFUND_REJECTED]: (data: TemplateData) =>
@@ -101,7 +101,7 @@ export class WhatsAppTemplatesService {
     [WhatsAppTemplateType.BANK_DETAILS_REQUEST]: (data: TemplateData) =>
       ` *Bank Details Required*\n\n` +
       `Hi ${data.name || 'Customer'},\n\n` +
-      `Your refund for ticket *${data.ticketId}* has been approved! 🎉\n\n` +
+      `Your refund for ticket *${data.ticketId}* has been approved! \n\n` +
       ` *Approved Amount:* ₹${data.amount || '0'}\n\n` +
       `Since your orders were placed via *Cash on Delivery (COD)*, we need your bank details to process the refund.\n\n` +
       ` *Secure Link:* ${data.bankDetailsLink || 'Please contact support'}\n\n` +
