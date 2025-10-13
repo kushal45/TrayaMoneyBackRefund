@@ -53,7 +53,7 @@ import { WorkflowController } from './workflow.controller';
   imports: [
     // TypeORM for database entities
     TypeOrmModule.forFeature([Ticket]),
-    
+
     // Event system for workflow events
     EventEmitterModule.forRoot({
       // Use this instance throughout the app
@@ -73,10 +73,10 @@ import { WorkflowController } from './workflow.controller';
       // Disable throwing uncaughtException if an error event is emitted and it has no listeners
       ignoreErrors: false,
     }),
-    
+
     // Schedule module for cron jobs
     ScheduleModule.forRoot(),
-    
+
     // Core service modules
     EligibilityModule,
     DoctorModule,
@@ -87,7 +87,7 @@ import { WorkflowController } from './workflow.controller';
   providers: [
     // State Machine
     WorkflowStateMachine,
-    
+
     // Command Pattern - Individual Commands
     StartWorkflowCommand,
     CategoryAssignmentCommand,
@@ -96,18 +96,18 @@ import { WorkflowController } from './workflow.controller';
     DoctorConsultationCommand,
     ComplaintsReviewCommand,
     FinanceProcessingCommand,
-    
+
     // Main Orchestrator
     WorkflowOrchestrator,
-    
+
     // Factory Pattern - Status and Template Factories
     StatusUpdateFactory,
     CommunicationTemplateFactory,
-    
+
     // Observer Pattern - Status Management and Communication Automation
     WorkflowStatusManager,
     CommunicationAutomationService,
-    
+
     // Strategy Pattern - Error Recovery Strategies
     RetryRecoveryStrategy,
     FallbackRecoveryStrategy,

@@ -248,7 +248,7 @@ export class RefundCalculationService {
     ticketId: string,
     approvedAmount: number,
     processingNotes?: string,
-  ): Promise<RefundCalculation> {
+  ): Promise<RefundCalculation | null> {
     this.logger.log(
       `Updating approved amount for ticket ${ticketId}: ₹${approvedAmount}`,
     );
@@ -271,11 +271,13 @@ export class RefundCalculationService {
       refundCalculation.processingNotes = processingNotes;
     }
 
-    const updatedCalculation =
-      await this.refundCalculationRepository.save(refundCalculation);
+    const updatedCalculation = await this.refundCalculationRepository.update(
+      { ticketId },
+      refundCalculation,
+    );
     this.logger.log(`Approved amount updated for ticket ${ticketId}`);
 
-    return updatedCalculation;
+    return (updatedCalculation?.affected ?? 0 > 0) ? refundCalculation : null;
   }
 
   /**
