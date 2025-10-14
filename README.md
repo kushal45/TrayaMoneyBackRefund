@@ -55,14 +55,13 @@ npm install
 docker-compose up -d
 # This starts PostgreSQL on port 5432
 ```
-
-# In order to stop the contonainer 
+### In order to stop the container
 ```bash 
 
 docker-compose down
 ```
 
-# In order to only build the container without cache
+### In order to only build the container without cache
 ```bash
 docker-compose build --no-cache
 ```
