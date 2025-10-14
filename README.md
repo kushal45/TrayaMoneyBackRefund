@@ -177,7 +177,7 @@ docker-compose exec app npm run seed
 
 ## 🛡️ Constraints & Assumptions
 
-- 48 hours total dev time (demo focus)
+
 - No real external integrations (all stubs)
 - Prioritize business logic and flow over UI
 - Minimal error handling (basic validation)
