@@ -111,7 +111,7 @@ export class EligibilityRuleFactory implements IEligibilityRuleFactory {
    */
   getRuleMetadata(): EligibilityRuleMetadata[] {
     return this.createAllRules().map((rule) => {
-      const ruleInstance = rule as any;
+      const ruleInstance = rule;
       return {
         ruleType: ruleInstance.ruleType,
         name: ruleInstance.ruleName,

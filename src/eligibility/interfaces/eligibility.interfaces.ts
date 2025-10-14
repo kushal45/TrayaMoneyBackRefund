@@ -8,6 +8,9 @@ export interface IEligibilityRule {
   readonly ruleName: string;
   readonly ruleDescription: string;
   readonly priority: number;
+  readonly ruleType: EligibilityRuleType;
+  readonly weight: number; // Weight for scoring (0-100)
+  readonly isCritical: boolean; // If true, failure makes user ineligible
 
   /**
    * Validates a specific eligibility rule
