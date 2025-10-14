@@ -43,12 +43,20 @@ src/
 - Node.js v18+
 - Docker & Docker Compose
 
+
 ### 1. Clone & Install
 ```bash
 git clone <repo-url>
 cd HealthService
 npm install
 ```
+
+### 2. Environment Setup
+Copy the example environment file to create your local environment config:
+```bash
+cp .env.example .env
+```
+Edit `.env` as needed for your local setup (DB credentials, ports, etc). you can keep defaults for local dev.
 
 ### 2. Start container (Docker)
 ```bash
