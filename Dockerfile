@@ -1,15 +1,15 @@
-FROM node:18-alpine
+FROM node:20-alpine
 
 WORKDIR /usr/src/app
 
 COPY package*.json ./
 
-RUN npm ci --only=production && npm cache clean --force
+RUN npm ci  && npm cache clean --force
 
 COPY . .
 
 RUN npm run build
 
-EXPOSE 3000
+EXPOSE 3003
 
-CMD ["npm", "run", "start:prod"]
+CMD ["npm", "run", "start:dev"]

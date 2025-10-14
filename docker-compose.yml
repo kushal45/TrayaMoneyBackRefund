@@ -21,7 +21,7 @@ services:
     container_name: refund_system_app
     restart: always
     ports:
-      - "3000:3000"
+      - "3003:3003"
     environment:
       DATABASE_HOST: postgres
       DATABASE_PORT: 5432

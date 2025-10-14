@@ -9,6 +9,7 @@ import {
 } from 'typeorm';
 import { Ticket } from './ticket.entity';
 import { RefundStatus } from '../../common/enums';
+import { ColumnNumericTransformer } from 'src/common/transformers/numeric.transformer';
 
 @Entity('refund_calculations')
 export class RefundCalculation {
@@ -24,10 +25,21 @@ export class RefundCalculation {
   @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
   totalPreviousRefunds: number;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  @Column({
+    type: 'decimal',
+    precision: 10,
+    scale: 2,
+    transformer: new ColumnNumericTransformer(),
+  })
   eligibleAmount: number;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2, nullable: true })
+  @Column({
+    type: 'decimal',
+    precision: 10,
+    scale: 2,
+    nullable: true,
+    transformer: new ColumnNumericTransformer(),
+  })
   approvedAmount: number;
 
   @Column({ type: 'json' })

@@ -1,98 +1,214 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+# Money Back Refund Backend – MVP
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+**Demo Backend for Money Back Refund Workflow**
 
-## Description
+---
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## 🚀 Project Overview
 
-## Project setup
+This backend system demonstrates a complete money-back refund workflow for a D2C health brand. It is designed for demo/assignment purposes, focusing on business logic, realistic flows, and clear API contracts. All external integrations (WhatsApp, SMS, Email, Payment Gateway) are stubbed for local development.
 
-```bash
-$ npm install
+**Tech Stack:**
+- NestJS (TypeScript)
+- PostgreSQL (Dockerized)
+- TypeORM ORM
+
+---
+
+## 📦 Architecture & Modules
+
+```
+src/
+├── app.module.ts
+├── main.ts
+├── users/           # User management
+├── orders/          # Order management
+├── tickets/         # Refund ticketing
+├── eligibility/     # Eligibility engine
+├── communications/  # WhatsApp/SMS/Email stubs
+├── doctor/          # Doctor workflow
+├── complaints/      # Complaints team workflow
+├── finance/         # Refund calculation & finance
+├── common/          # Enums, interfaces, constants
+├── database/        # DB config & migrations
+└── docker-compose.yml         # Docker Compose
 ```
 
-## Compile and run the project
+---
 
+## 🛠️ Setup & Running Locally
+
+### Prerequisites
+- Node.js v18+
+- Docker & Docker Compose
+
+### 1. Clone & Install
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+git clone <repo-url>
+cd HealthService
+npm install
 ```
 
-## Run tests
-
+### 2. Start container (Docker)
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+docker-compose up -d
+# This starts PostgreSQL on port 5432
 ```
 
-## Deployment
+# In order to stop the contonainer 
+```bash 
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+docker-compose down
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+# In order to only build the container without cache
+```bash
+docker-compose build --no-cache
+```
 
-## Resources
+### 3. Seed Demo Data
+```bash
+docker-compose exec app npm run seed
+> Demo users, orders, and tickets are seeded automatically on first run (see migrations/seeders).
 
-Check out a few resources that may come in handy when working with NestJS:
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
 
-## Support
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+---
 
-## Stay in touch
+## 🧩 Core Use Cases & API Endpoints
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+### 1. **Eligibility Check**
+- `GET /eligibility/check/:userId`
+  - Returns: `{ eligible: boolean, category: 'A'|'B', reasons: string[] }`
 
-## License
+### 2. **Create Refund Request**
+- `POST /tickets/refund`
+  - Body: `{ userId, source: 'APP'|'CRM', reason }`
+  - Returns: `{ ticketId, category, assignedTo, estimatedTAT }`
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+### 3. **Get Ticket Status**
+- `GET /tickets/:ticketId/status`
+  - Returns: `{ status, timeline, communications, eligibilityInfo }`
+
+### 4. **Doctor/Complaints Review**
+- `POST /doctor/consult/:ticketId`
+- `POST /complaints/review/:ticketId`
+  - Returns: `{ verdict, comments, nextSteps }`
+
+### 5. **Refund Calculation**
+- `GET /refund/calculate/:userId`
+  - Returns: `{ eligibleAmount, breakdown, paymentMethods }`
+
+### 6. **Finance Processing**
+- `POST /finance/process/:ticketId`
+  - Returns: `{ processed, method, timeline, trackingInfo }`
+
+### 7. **Communications Log**
+- `GET /communications`
+- `GET /communications/:ticketId`
+
+---
+
+## 📝 Demo Scenarios
+
+### Category A (Eligible)
+- 5-month treatment, all criteria met → Doctor approves
+- 8-month treatment, all criteria met → Doctor rejects (needs extra treatment)
+- 12-month treatment, COD orders → Approved, bank details required
+- Previous rejection, retry within 45 days
+
+### Category B (Ineligible)
+- Missing kit purchases → Complaints review
+- Insufficient coach calls → Free kit offered
+- Ticket raised after 30-day window → Rejection
+- Previous refund already received → Rejection
+
+### Edge Cases
+- Undelivered orders in progress
+- Mixed COD/Prepaid transaction history
+- Legal threat escalation
+
+---
+
+## 🏗️ Technical Details
+
+- **PostgreSQL**: All entities persisted, Dockerized for local dev
+- **TypeORM**: Models, migrations, and queries
+- **Seed Data**: 8 demo users with realistic scenarios
+- **Stubbed Services**: WhatsApp, SMS, Email, Payment Gateway
+- **Comprehensive Eligibility Engine**: Real business rules
+- **Template-based Communication**: Realistic WhatsApp/SMS/email logs
+- **Clear API Contracts**: DTOs with validation
+
+---
+
+## 🧪 Testing & Demo
+
+### 1. Postman Collection
+- Import `docs/HealthService_Phase4_Postman_Collection.json` for ready-to-run demo flows
+
+### 2. Console Logging
+- All WhatsApp/SMS/Email stubs log to console for demo visibility
+
+### 3. Manual Testing
+- Use Postman or curl to walk through Category A/B and edge case flows
+
+---
+
+## 📝 API Response Format
+
+```json
+{
+  "success": true,
+  "data": { ... },
+  "message": "...",
+  "timestamp": "...",
+  "ticketId": "...",
+  "category": "A" | "B",
+  "eligibilityStatus": {
+    "eligible": true,
+    "reasons": ["..."]
+  }
+}
+```
+
+---
+
+## 🛡️ Constraints & Assumptions
+
+- 48 hours total dev time (demo focus)
+- No real external integrations (all stubs)
+- Prioritize business logic and flow over UI
+- Minimal error handling (basic validation)
+- No authentication/authorization (for demo)
+
+---
+
+## 📋 Final Checklist
+
+- [x] All Category A/B flows implemented
+- [x] Eligibility engine with business rules
+- [x] Template-based communication system
+- [x] Refund calculation logic with transaction analysis
+- [x] Doctor/Complaints simulation with decision trees
+- [x] Finance module integration
+- [x] Docker Compose for DB/app
+- [x] ORM models, migrations, queries
+- [x] Postman collection for demo
+- [x] Console logging for all comms
+- [x] README with setup/demo instructions
+- [x] API docs with request/response examples
+
+---
+
+## Contributing
+
+PRs welcome! For major changes, open an issue first to discuss what you’d like to change.
+
+---
+
+## 📄 License
+
+MIT
