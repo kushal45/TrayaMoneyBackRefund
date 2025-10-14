@@ -99,10 +99,84 @@ docker-compose exec app npm run seed
 - `GET /tickets/:ticketId/status`
   - Returns: `{ status, timeline, communications, eligibilityInfo }`
 
-### 4. **Doctor/Complaints Review**
-- `POST /doctor/consult/:ticketId`
-- `POST /complaints/review/:ticketId`
-  - Returns: `{ verdict, comments, nextSteps }`
+
+### 4. **Doctor Endpoints**
+
+- **POST `/doctor/consult/:ticketId`**
+  - **Description:** Simulate a doctor consultation for a ticket (Category A flow).
+  - **Request Body Example:**
+    ```json
+    {
+      "verdict": "APPROVED", // or "REJECTED", "EXTRA_TREATMENT_NEEDED"
+      "comments": "Patient eligible for refund. All criteria met.",
+      "freeKitOffer": {
+        "kitCount": 1,
+        "reason": "Doctor prescribed extra kit for 5-month case"
+      }
+    }
+    ```
+  - **Response Example:**
+    ```json
+    {
+      "success": true,
+      "data": {
+        "verdict": "APPROVED",
+        "comments": "Patient eligible for refund. All criteria met.",
+        "nextSteps": [
+          "Ticket assigned to Finance for refund processing",
+          "WhatsApp notification sent to user"
+        ],
+        "freeKitOffer": {
+          "kitCount": 1,
+          "reason": "Doctor prescribed extra kit for 5-month case"
+        }
+      },
+      "message": "Consultation completed",
+      "timestamp": "2025-10-14T12:34:56.789Z",
+      "ticketId": "..."
+    }
+    ```
+
+### 5. **Complaints Endpoints**
+
+- **POST `/complaints/review/:ticketId`**
+  - **Description:** Simulate a complaints team review for a ticket (Category B flow).
+  - **Request Body Example:**
+    ```json
+    {
+      "decision": "APPROVE_REFUND", // or "REJECT", "PROVIDE_FREE_KIT", "SCHEDULE_DOCTOR_CONSULT"
+      "comments": "User ineligible due to insufficient kits, but offering free kit as goodwill.",
+      "freeKitOffer": {
+        "kitCount": 1,
+        "reason": "Complaints team goodwill offer"
+      },
+      "escalationReason": "LEGAL_THREAT" // optional, for escalations
+    }
+    ```
+  - **Response Example:**
+    ```json
+    {
+      "success": true,
+      "data": {
+        "decision": "PROVIDE_FREE_KIT",
+        "comments": "User ineligible due to insufficient kits, but offering free kit as goodwill.",
+        "nextSteps": [
+          "Free kit order placed",
+          "WhatsApp notification sent to user"
+        ],
+        "freeKitOffer": {
+          "kitCount": 1,
+          "reason": "Complaints team goodwill offer"
+        },
+        "escalationReason": "LEGAL_THREAT"
+      },
+      "message": "Complaints review completed",
+      "timestamp": "2025-10-14T12:34:56.789Z",
+      "ticketId": "..."
+    }
+    ```
+
+---
 
 ### 5. **Refund Calculation**
 - `GET /refund/calculate/:userId`
