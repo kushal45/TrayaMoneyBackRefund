@@ -26,22 +26,22 @@ export class SeedService {
   ) {}
 
   async seedDatabase(): Promise<void> {
-    // console.log('🌱 Starting database seeding...');
+    console.log('🌱 Starting database seeding...');
 
-    // // Clear existing data
-    // await this.clearDatabase();
+    // Clear existing data
+    await this.clearDatabase();
 
-    // // Create demo users with different eligibility scenarios
-    // const users = await this.createDemoUsers();
+    // Create demo users with different eligibility scenarios
+    const users = await this.createDemoUsers();
 
-    // // Create orders for each user
-    // for (const user of users) {
-    //   await this.createOrdersForUser(user);
-    //   await this.createCoachCallsForUser(user);
-    // }
+    // Create orders for each user
+    for (const user of users) {
+      await this.createOrdersForUser(user);
+      await this.createCoachCallsForUser(user);
+    }
 
     // Seed communication logs (fresh demo)
-    await this.seedCommunicationLogsOnly();
+    //await this.seedCommunicationLogsOnly();
 
     console.log('🌱 Database seeding completed!');
   }
