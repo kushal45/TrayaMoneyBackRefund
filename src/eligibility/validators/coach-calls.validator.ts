@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { BaseEligibilityRule } from './base.validator';
 import {
+  CoachCallData,
   EligibilityContext,
   EligibilityRuleResult,
   EligibilityRuleType,
@@ -71,7 +72,7 @@ export class CoachCallsRule extends BaseEligibilityRule {
   }
 
   private analyzeCoachCallPattern(
-    calls: any[],
+    calls: CoachCallData[],
     treatmentStartDate: Date,
     currentDate: Date,
   ) {

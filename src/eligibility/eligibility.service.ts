@@ -229,7 +229,9 @@ export class EligibilityService implements IEligibilityService {
         id: order.id,
         orderNumber: `ORD-${order.id}`,
         orderDate: new Date(order.orderDate),
-        deliveredAt: order.deliveredAt ? new Date(order.deliveredAt) : undefined,
+        deliveredAt: order.deliveredAt
+          ? new Date(order.deliveredAt)
+          : undefined,
         status: order.status,
         totalAmount: parseFloat(order.totalAmount.toString()),
         productCount: order.productCount,
