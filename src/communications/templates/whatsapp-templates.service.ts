@@ -24,6 +24,14 @@ export class WhatsAppTemplatesService {
     WhatsAppTemplateType,
     (data: TemplateData) => string
   > = {
+    [WhatsAppTemplateType.REFUND_REQUEST_RECEIVED]: (data: TemplateData) =>
+      `*Refund Request Received*\n\n` +
+      `Hi ${data.name || 'Customer'},\n\n` +
+      `We have received your refund request for ticket *${data.ticketId}*.\n\n` +
+      `Our medical team will review your case and get back to you within *24-48 hours*.\n\n` +
+      `In the meantime, please ensure you are available at the scheduled time for a call from our doctor.\n\n` +
+      `For any queries, contact our support at ${data.supportNumber || '+91-7777060333'}.\n\n` +
+      `Thank you,\n*Team Traya*`,
     [WhatsAppTemplateType.TICKET_CREATED]: (data: TemplateData) =>
       `Hi ${data.name || 'Customer'},\n\n` +
       `We have logged ticket *${data.ticketId}* for your Money Back request.\n\n` +
@@ -133,6 +141,8 @@ export class WhatsAppTemplatesService {
   ): boolean {
     // Basic validation - can be extended based on specific requirements
     switch (templateType) {
+      case WhatsAppTemplateType.REFUND_REQUEST_RECEIVED:
+        return !!(data.ticketId && data.name);
       case WhatsAppTemplateType.TICKET_CREATED:
         return !!(data.ticketId && data.name);
       case WhatsAppTemplateType.CALL_REMINDER:

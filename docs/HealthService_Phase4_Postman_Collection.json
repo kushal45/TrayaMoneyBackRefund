@@ -1,9 +1,9 @@
 {
   "info": {
     "_postman_id": "b5f0b6a2-2a02-4c8e-a7fb-5f9f38e7a1f1",
-    "name": "HealthService - Phase 4 (Finance & Refunds)",
+    "name": "HealthService - Phase 4 (Finance & Workflow)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Comprehensive Postman collection for Phase 4: Refund Calculation and Finance Processing. All endpoints and request bodies are aligned with the NestJS DTOs in src/finance."
+    "description": "Comprehensive Postman collection for Phase 4: Refund Calculation, Finance Processing & Workflow Management. All endpoints and request bodies are aligned with the NestJS DTOs."
   },
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:3000", "type": "string" },
@@ -11,64 +11,306 @@
     { "key": "ticketId", "value": "11111111-1111-1111-1111-111111111111", "type": "string" }
   ],
   "item": [
+   {
+			"name": "Finance - Health",
+			"item": [
+				{
+					"name": "Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/finance/health",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"finance",
+								"health"
+							]
+						},
+						"description": "Verify Finance module is operational."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Refund Calculation",
+			"item": [
+				{
+					"name": "Calculate Refund for User",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/finance/refund/calculate/{{userId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"finance",
+								"refund",
+								"calculate",
+								"{{userId}}"
+							]
+						},
+						"description": "GET /finance/refund/calculate/:userId\nController: FinanceController.calculateRefundAmount\nReturns eligible refund breakdown for the user."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Transaction History (user)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/finance/transactions/{{userId}}?includeOrders=true&includeRefunds=true",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"finance",
+								"transactions",
+								"{{userId}}"
+							],
+							"query": [
+								{
+									"key": "includeOrders",
+									"value": "true"
+								},
+								{
+									"key": "includeRefunds",
+									"value": "true"
+								}
+							]
+						},
+						"description": "GET /finance/transactions/:userId with optional includeOrders/includeRefunds query params."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Finance Assignment",
+			"item": [
+				{
+					"name": "Assign Ticket to Finance",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"approvedAmount\": 500,\n  \"processingNotes\": \"Approved by doctor for partial refund\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/finance/assign/{{ticketId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"finance",
+								"assign",
+								"{{ticketId}}"
+							]
+						},
+						"description": "POST /finance/assign/:ticketId\nBody DTO: { approvedAmount: number; processingNotes?: string }\nCreates/updates RefundCalculation and assigns ticket to Finance."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Refund Calculation - Ticket",
+			"item": [
+				{
+					"name": "Get Refund Calculation (by ticket)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/finance/calculation/{{ticketId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"finance",
+								"calculation",
+								"{{ticketId}}"
+							]
+						},
+						"description": "GET /finance/calculation/:ticketId"
+					},
+					"response": []
+				},
+				{
+					"name": "Validate Refund Calculation",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/finance/validate/{{ticketId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"finance",
+								"validate",
+								"{{ticketId}}"
+							]
+						},
+						"description": "GET /finance/validate/:ticketId\nValidates rules: eligibleAmount > 0, approved <= eligible, COD requires bank details if approved."
+					},
+					"response": []
+				},
+				{
+					"name": "Handle Undelivered Orders (toggle)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"ticketId\": \"{{ticketId}}\",\n  \"includeUndelivered\": true\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/finance/undelivered-orders",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"finance",
+								"undelivered-orders"
+							]
+						},
+						"description": "POST /finance/undelivered-orders\nBody DTO: { ticketId: string; includeUndelivered: boolean }"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Bank Details (COD)",
+			"item": [
+				{
+					"name": "Generate Bank Details Form (COD)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/finance/bank-details-form/{{ticketId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"finance",
+								"bank-details-form",
+								"{{ticketId}}"
+							]
+						},
+						"description": "POST /finance/bank-details-form/:ticketId\nSends a WhatsApp with a form URL to collect bank details for COD refunds."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Refund Processing",
+			"item": [
+				{
+					"name": "Process Refund — Prepaid",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"approvedAmount\": 500,\n  \"processingNotes\": \"Auto processed via gateway\",\n  \"skipCommunication\": false\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/finance/process/{{ticketId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"finance",
+								"process",
+								"{{ticketId}}"
+							]
+						},
+						"description": "POST /finance/process/:ticketId\nBody DTO: { approvedAmount?: number; processingNotes?: string; bankDetails?: {accountNumber, ifscCode, accountHolderName, bankName}; skipCommunication?: boolean }\nFor prepaid orders, omit bankDetails."
+					},
+					"response": []
+				},
+				{
+					"name": "Process Refund — COD (with bankDetails)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"approvedAmount\": 750,\n  \"processingNotes\": \"Bank transfer initiated\",\n  \"bankDetails\": {\n    \"accountNumber\": \"123456789012\",\n    \"ifscCode\": \"HDFC0001234\",\n    \"accountHolderName\": \"John Doe\",\n    \"bankName\": \"HDFC Bank\"\n  },\n  \"skipCommunication\": false\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/finance/process/{{ticketId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"finance",
+								"process",
+								"{{ticketId}}"
+							]
+						},
+						"description": "POST /finance/process/:ticketId\nProvide bankDetails for COD refunds to proceed without separate form."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Refund Processing Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/finance/status/{{ticketId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"finance",
+								"status",
+								"{{ticketId}}"
+							]
+						},
+						"description": "GET /finance/status/:ticketId"
+					},
+					"response": []
+				}
+			]
+		},
     {
-      "name": "Finance - Health",
+      "name": "Workflow Management",
       "item": [
         {
-          "name": "Health Check",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/finance/health",
-              "host": ["{{baseUrl}}"],
-              "path": ["finance", "health"]
-            },
-            "description": "Verify Finance module is operational."
-          }
-        }
-      ]
-    },
-    {
-      "name": "Refund Calculation",
-      "item": [
-        {
-          "name": "Calculate Refund for User",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/finance/refund/calculate/{{userId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["finance", "refund", "calculate", "{{userId}}"]
-            },
-            "description": "GET /finance/refund/calculate/:userId\nController: FinanceController.calculateRefundAmount\nReturns eligible refund breakdown for the user."
-          }
-        },
-        {
-          "name": "Get Transaction History (user)",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/finance/transactions/{{userId}}?includeOrders=true&includeRefunds=true",
-              "host": ["{{baseUrl}}"],
-              "path": ["finance", "transactions", "{{userId}}"],
-              "query": [
-                {"key": "includeOrders", "value": "true"},
-                {"key": "includeRefunds", "value": "true"}
-              ]
-            },
-            "description": "GET /finance/transactions/:userId with optional includeOrders/includeRefunds query params."
-          }
-        }
-      ]
-    },
-    {
-      "name": "Finance Assignment",
-      "item": [
-        {
-          "name": "Assign Ticket to Finance",
+          "name": "Start Workflow",
           "request": {
             "method": "POST",
             "header": [
@@ -76,138 +318,160 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"approvedAmount\": 500,\n  \"processingNotes\": \"Approved by doctor for partial refund\"\n}"
+              "raw": "{\n  \"ticketId\": \"{{ticketId}}\",\n  \"userId\": \"{{userId}}\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/finance/assign/{{ticketId}}",
+              "raw": "{{baseUrl}}/workflow/start",
               "host": ["{{baseUrl}}"],
-              "path": ["finance", "assign", "{{ticketId}}"]
+              "path": ["workflow", "start"]
             },
-            "description": "POST /finance/assign/:ticketId\nBody DTO: { approvedAmount: number; processingNotes?: string }\nCreates/updates RefundCalculation and assigns ticket to Finance."
-          }
-        }
-      ]
-    },
-    {
-      "name": "Refund Calculation - Ticket",
-      "item": [
-        {
-          "name": "Get Refund Calculation (by ticket)",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/finance/calculation/{{ticketId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["finance", "calculation", "{{ticketId}}"]
-            },
-            "description": "GET /finance/calculation/:ticketId"
+            "description": "POST /workflow/start\nBody DTO: StartWorkflowDto { ticketId: string; userId: string }\nStarts a new workflow for a ticket."
           }
         },
         {
-          "name": "Validate Refund Calculation",
+          "name": "Process Workflow Event",
           "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/finance/validate/{{ticketId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["finance", "validate", "{{ticketId}}"]
-            },
-            "description": "GET /finance/validate/:ticketId\nValidates rules: eligibleAmount > 0, approved <= eligible, COD requires bank details if approved."
-          }
-        },
-        {
-          "name": "Handle Undelivered Orders (toggle)",
-          "request": {
-            "method": "POST",
+            "method": "PUT",
             "header": [
               { "key": "Content-Type", "value": "application/json" }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"ticketId\": \"{{ticketId}}\",\n  \"includeUndelivered\": true\n}"
+              "raw": "{\n  \"event\": \"ELIGIBILITY_CHECKED\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/finance/undelivered-orders",
+              "raw": "{{baseUrl}}/workflow/{{ticketId}}/event",
               "host": ["{{baseUrl}}"],
-              "path": ["finance", "undelivered-orders"]
+              "path": ["workflow", "{{ticketId}}", "event"]
             },
-            "description": "POST /finance/undelivered-orders\nBody DTO: { ticketId: string; includeUndelivered: boolean }"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Bank Details (COD)",
-      "item": [
-        {
-          "name": "Generate Bank Details Form (COD)",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/finance/bank-details-form/{{ticketId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["finance", "bank-details-form", "{{ticketId}}"]
-            },
-            "description": "POST /finance/bank-details-form/:ticketId\nSends a WhatsApp with a form URL to collect bank details for COD refunds."
-          }
-        }
-      ]
-    },
-    {
-      "name": "Refund Processing",
-      "item": [
-        {
-          "name": "Process Refund — Prepaid",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"approvedAmount\": 500,\n  \"processingNotes\": \"Auto processed via gateway\",\n  \"skipCommunication\": false\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/finance/process/{{ticketId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["finance", "process", "{{ticketId}}"]
-            },
-            "description": "POST /finance/process/:ticketId\nBody DTO: { approvedAmount?: number; processingNotes?: string; bankDetails?: {accountNumber, ifscCode, accountHolderName, bankName}; skipCommunication?: boolean }\nFor prepaid orders, omit bankDetails."
+            "description": "PUT /workflow/:ticketId/event\nBody DTO: ProcessEventDto { event: WorkflowEvent }\nAvailable events: START_REFUND_REQUEST, ELIGIBILITY_CHECKED, CATEGORY_ASSIGNED, DOCTOR_ASSIGNED, COMPLAINTS_ASSIGNED, DOCTOR_CONSULTATION_STARTED, DOCTOR_CONSULTATION_COMPLETED, COMPLAINTS_REVIEW_STARTED, COMPLAINTS_REVIEW_COMPLETED, FINANCE_APPROVED, REFUND_PROCESSED, COMMUNICATION_SENT, ERROR_OCCURRED, ESCALATION_REQUIRED"
           }
         },
         {
-          "name": "Process Refund — COD (with bankDetails)",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"approvedAmount\": 750,\n  \"processingNotes\": \"Bank transfer initiated\",\n  \"bankDetails\": {\n    \"accountNumber\": \"123456789012\",\n    \"ifscCode\": \"HDFC0001234\",\n    \"accountHolderName\": \"John Doe\",\n    \"bankName\": \"HDFC Bank\"\n  },\n  \"skipCommunication\": false\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/finance/process/{{ticketId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["finance", "process", "{{ticketId}}"]
-            },
-            "description": "POST /finance/process/:ticketId\nProvide bankDetails for COD refunds to proceed without separate form."
-          }
-        },
-        {
-          "name": "Get Refund Processing Status",
+          "name": "Get Workflow Status",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/finance/status/{{ticketId}}",
+              "raw": "{{baseUrl}}/workflow/{{ticketId}}/status",
               "host": ["{{baseUrl}}"],
-              "path": ["finance", "status", "{{ticketId}}"]
+              "path": ["workflow", "{{ticketId}}", "status"]
             },
-            "description": "GET /finance/status/:ticketId"
+            "description": "GET /workflow/:ticketId/status\nReturns current workflow state and status update."
+          }
+        },
+        {
+          "name": "Get Workflow History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workflow/{{ticketId}}/history",
+              "host": ["{{baseUrl}}"],
+              "path": ["workflow", "{{ticketId}}", "history"]
+            },
+            "description": "GET /workflow/:ticketId/history\nReturns complete workflow and status history for a ticket."
+          }
+        },
+        {
+          "name": "Retry Failed Workflow",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workflow/{{ticketId}}/retry",
+              "host": ["{{baseUrl}}"],
+              "path": ["workflow", "{{ticketId}}", "retry"]
+            },
+            "description": "POST /workflow/:ticketId/retry\nRetries a workflow that is in FAILED state."
+          }
+        },
+        {
+          "name": "Get Recovery History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workflow/{{ticketId}}/recovery-history",
+              "host": ["{{baseUrl}}"],
+              "path": ["workflow", "{{ticketId}}", "recovery-history"]
+            },
+            "description": "GET /workflow/:ticketId/recovery-history\nReturns recovery attempts history for a ticket."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Workflow Reference",
+      "item": [
+        {
+          "name": "Get All Workflow States",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workflow/states",
+              "host": ["{{baseUrl}}"],
+              "path": ["workflow", "states"]
+            },
+            "description": "GET /workflow/states\nReturns all available workflow states with descriptions."
+          }
+        },
+        {
+          "name": "Get All Workflow Events",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workflow/events",
+              "host": ["{{baseUrl}}"],
+              "path": ["workflow", "events"]
+            },
+            "description": "GET /workflow/events\nReturns all available workflow events with descriptions."
+          }
+        },
+        {
+          "name": "Workflow Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workflow/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["workflow", "health"]
+            },
+            "description": "GET /workflow/health\nHealth check for workflow system components."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Workflow Metrics",
+      "item": [
+        {
+          "name": "Get Status Metrics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workflow/metrics/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["workflow", "metrics", "status"]
+            },
+            "description": "GET /workflow/metrics/status\nReturns workflow status metrics and statistics."
+          }
+        },
+        {
+          "name": "Get Recovery Metrics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workflow/metrics/recovery",
+              "host": ["{{baseUrl}}"],
+              "path": ["workflow", "metrics", "recovery"]
+            },
+            "description": "GET /workflow/metrics/recovery\nReturns workflow recovery metrics and failure statistics."
           }
         }
       ]

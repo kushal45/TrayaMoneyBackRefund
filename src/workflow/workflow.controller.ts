@@ -11,6 +11,7 @@ import {
   BadRequestException,
   NotFoundException,
   InternalServerErrorException,
+  ValidationPipe,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -19,6 +20,7 @@ import {
   ApiParam,
   ApiQuery,
 } from '@nestjs/swagger';
+import { IsString, IsEnum, IsNotEmpty } from 'class-validator';
 import { WorkflowOrchestrator } from './orchestrator/workflow-orchestrator';
 import { WorkflowStatusManager } from './managers/status-manager';
 import { WorkflowErrorRecoveryService } from './error-handling/error-recovery';
@@ -33,11 +35,18 @@ import {
  * Data Transfer Objects
  */
 export class StartWorkflowDto {
+  @IsString()
+  @IsNotEmpty()
   ticketId: string;
+
+  @IsString()
+  @IsNotEmpty()
   userId: string;
 }
 
 export class ProcessEventDto {
+  @IsEnum(WorkflowEvent)
+  @IsNotEmpty()
   event: WorkflowEvent;
 }
 
@@ -80,7 +89,7 @@ export class WorkflowController {
   @ApiResponse({ status: 400, description: 'Invalid request data' })
   @ApiResponse({ status: 500, description: 'Internal server error' })
   async startWorkflow(
-    @Body() startDto: StartWorkflowDto,
+    @Body(ValidationPipe) startDto: StartWorkflowDto,
   ): Promise<WorkflowResponse<WorkflowContext>> {
     try {
       this.logger.log(
@@ -120,7 +129,7 @@ export class WorkflowController {
   @ApiResponse({ status: 500, description: 'Internal server error' })
   async processEvent(
     @Param('ticketId') ticketId: string,
-    @Body() eventDto: ProcessEventDto,
+    @Body(ValidationPipe) eventDto: ProcessEventDto,
   ): Promise<WorkflowResponse<WorkflowContext>> {
     try {
       this.logger.log(

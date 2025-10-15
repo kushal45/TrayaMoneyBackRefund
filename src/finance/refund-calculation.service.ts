@@ -1,4 +1,4 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { RefundCalculation } from '../tickets/entities/refund-calculation.entity';
@@ -193,6 +193,20 @@ export class RefundCalculationService {
   ): Promise<RefundCalculation> {
     this.logger.log(`Creating refund calculation for ticket: ${ticketId}`);
 
+    // Validate inputs
+    if (!ticketId || !userId) {
+      throw new BadRequestException('TicketId and userId are required');
+    }
+
+    // Verify ticket exists
+    const ticket = await this.ticketRepository.findOne({
+      where: { id: ticketId },
+    });
+    
+    if (!ticket) {
+      throw new NotFoundException(`Ticket with ID ${ticketId} not found`);
+    }
+
     const calculationResult = await this.calculateRefundAmount(userId);
 
     // Check if calculation already exists for this ticket
@@ -217,7 +231,7 @@ export class RefundCalculationService {
 
     // Create new calculation
     const refundCalculation = this.refundCalculationRepository.create({
-      ticketId,
+      ticketId: ticketId, // Explicitly set ticketId
       totalPaid: calculationResult.totalPaid,
       totalPreviousRefunds: calculationResult.totalRefunded,
       eligibleAmount: calculationResult.eligibleAmount,

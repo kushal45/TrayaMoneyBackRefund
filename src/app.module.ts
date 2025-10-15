@@ -10,6 +10,7 @@ import { CommunicationsModule } from './communications/communications.module';
 import { DoctorModule } from './doctor/doctor.module';
 import { ComplaintsModule } from './complaints/complaints.module';
 import { FinanceModule } from './finance/finance.module';
+import { WorkflowModule } from './workflow/workflow.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { FinanceModule } from './finance/finance.module';
     DoctorModule,
     ComplaintsModule,
     FinanceModule,
+    WorkflowModule,
   ],
   controllers: [AppController],
   providers: [AppService],

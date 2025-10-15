@@ -106,11 +106,27 @@ export class FinanceService {
       );
 
     if (!refundCalculation) {
-      refundCalculation =
-        await this.refundCalculationService.createRefundCalculation(
-          ticketId,
-          ticket.userId,
+      try {
+        refundCalculation =
+          await this.refundCalculationService.createRefundCalculation(
+            ticketId,
+            ticket.userId,
+          );
+      } catch (error) {
+        this.logger.error(
+          `Failed to create refund calculation for ticket ${ticketId}: ${error.message}`,
         );
+        // Try to fetch again in case of race condition
+        refundCalculation =
+          await this.refundCalculationService.getRefundCalculationByTicketId(
+            ticketId,
+          );
+        if (!refundCalculation) {
+          throw new BadRequestException(
+            `Unable to create or find refund calculation for ticket ${ticketId}: ${error.message}`,
+          );
+        }
+      }
     }
 
     // Update approved amount
